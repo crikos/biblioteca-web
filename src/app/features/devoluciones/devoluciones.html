@@ -1,0 +1,200 @@
+
+<div class="prestamos-container devoluciones">
+
+  <h2 class="web-titulo-sobre-oscuro">Gestión de Devoluciones</h2>
+
+  <p *ngIf="cargando">Cargando préstamos...</p>
+  <p class="error" *ngIf="error">{{ error }}</p>
+  <p class="mensaje" *ngIf="mensaje">{{ mensaje }}</p>
+
+  <div class="barra-filtros">
+
+    <div>
+      <label>Fecha inicio</label>
+      <input type="date" [(ngModel)]="filtroInicio" (ngModelChange)="pagina = 0">
+    </div>
+
+    <div>
+      <label>Fecha fin</label>
+      <input type="date" [(ngModel)]="filtroFin" (ngModelChange)="pagina = 0">
+    </div>
+
+    <div>
+      <label>Estudiante</label>
+      <input
+        type="text"
+        [(ngModel)]="filtroNombre" (ngModelChange)="pagina = 0"
+        placeholder="Buscar nombre y apellido">
+    </div>
+
+    <div>
+      <label for="filtro-prestamo-devolucion">N.º de préstamo</label>
+      <input id="filtro-prestamo-devolucion" type="text" inputmode="numeric"
+        [(ngModel)]="filtroPrestamo" (ngModelChange)="pagina = 0">
+    </div>
+
+    <div>
+      <label>Número de inventario</label>
+      <input
+        type="text"
+        [(ngModel)]="filtroInventario" (ngModelChange)="pagina = 0"
+        placeholder="Ej. 1001">
+    </div>
+
+    <div class="estados" role="radiogroup" aria-label="Estado del préstamo">
+      <label>
+        <input type="radio" name="estadoDevolucion" value="devueltos"
+          [(ngModel)]="filtroEstado" (ngModelChange)="pagina = 0">
+        Devueltos
+      </label>
+      <label>
+        <input type="radio" name="estadoDevolucion" value="prestados"
+          [(ngModel)]="filtroEstado" (ngModelChange)="pagina = 0">
+        Prestados
+      </label>
+    </div>
+
+  </div>
+
+  <div class="tabla-contenedor">
+    <table>
+      <thead>
+        <tr>
+          <th>Seleccionar</th>
+          <th>Préstamo</th>
+          <th>Fecha</th>
+          <th>Estudiante</th>
+          <th>Inicio</th>
+          <th>Fin</th>
+          <th>Tipo</th>
+          <th>Estado</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <tr *ngFor="let p of prestamosPagina">
+          <td>
+            <button
+              class="btn-seleccionar web-boton web-icono web-seleccionar"
+              (click)="seleccionarPrestamo(p)"
+              [attr.aria-pressed]="prestamoSeleccionado?.codp === p.codp"
+              [attr.aria-label]="'Seleccionar préstamo ' + p.codp">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg>
+            </button>
+          </td>
+
+          <td>{{ p.codp }}</td>
+          <td>{{ p.fecha }}</td>
+          <td>{{ nombreEstudiante(p.ci) }}</td>
+          <td>{{ p.fini }}</td>
+          <td>{{ p.ffin }}</td>
+
+          <td>
+            {{ p.tipopres === 1 ? 'Domicilio' : 'Sala' }}
+          </td>
+
+          <td>{{ p.estado === 1 ? 'Activo' : 'Baja' }}</td>
+        </tr>
+
+        <tr *ngIf="!cargando && prestamosFiltrados.length === 0">
+          <td colspan="8">
+            No hay préstamos para este filtro.
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <nav class="paginacion" *ngIf="totalPaginas > 0" aria-label="Páginas de préstamos">
+    <button type="button" class="web-boton web-pagina" aria-label="Página anterior"
+      (click)="cambiarPagina(pagina - 1)" [disabled]="pagina === 0">«</button>
+
+    <button type="button" class="web-boton web-pagina"
+      *ngFor="let numero of paginasVisibles"
+      [class.pagina-activa]="pagina === numero"
+      [attr.aria-current]="pagina === numero ? 'page' : null"
+      [attr.aria-label]="'Página ' + (numero + 1)"
+      (click)="cambiarPagina(numero)">{{ numero + 1 }}</button>
+
+    <button type="button" class="web-boton web-pagina" aria-label="Página siguiente"
+      (click)="cambiarPagina(pagina + 1)" [disabled]="pagina + 1 >= totalPaginas">»</button>
+  </nav>
+
+  <div
+    class="detalle-prestamo"
+    *ngIf="prestamoSeleccionado">
+
+    <h3 class="web-titulo-sobre-oscuro">
+      Detalle del préstamo {{ prestamoSeleccionado.codp }}
+    </h3>
+
+    <div class="tabla-contenedor">
+      <table>
+        <thead>
+          <tr>
+            <th>Cód. inv.</th>
+            <th>Título del ejemplar</th>
+            <th>Estado</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr *ngFor="let d of detalles">
+            <td>{{ d.codinv }}</td>
+            <td>{{ tituloEjemplar(d.codinv) }}</td>
+            <td>
+              <input type="checkbox"
+                *ngIf="d.estado === 1"
+                [attr.aria-label]="'Devolver ejemplar ' + d.codinv"
+                [checked]="seleccionados.includes(d.codinv)"
+                (change)="seleccionarEjemplar(d.codinv, $any($event.target).checked)">
+              <span
+                [class.activo]="d.estado === 1"
+                [class.baja]="d.estado === 0">
+                {{ d.estado === 1 ? 'Prestado' : 'Devuelto' }}
+              </span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="acciones">
+      <button
+        class="btn-nuevo web-boton web-primario"
+        [disabled]="seleccionados.length === 0"
+        (click)="prepararDevolucion()">
+        Guardar devolución
+      </button>
+    </div>
+  </div>
+
+  <div class="fondo-modal" *ngIf="confirmar">
+    <div class="modal">
+      <h3>Confirmar devolución</h3>
+
+      <p>
+        ¿Desea devolver
+        {{ seleccionados.length }}
+        ejemplar(es) del préstamo
+        {{ prestamoSeleccionado?.codp }}?
+      </p>
+
+      <div class="acciones">
+        <button class="web-boton web-primario"
+          [disabled]="guardando"
+          (click)="guardarDevolucion()">
+          Aceptar
+        </button>
+
+        <button
+          class="btn-cancelar web-boton web-secundario"
+          [disabled]="guardando"
+          (click)="confirmar = false">
+          Cancelar
+        </button>
+      </div>
+    </div>
+  </div>
+
+</div>

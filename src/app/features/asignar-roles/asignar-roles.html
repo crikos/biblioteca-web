@@ -1,0 +1,212 @@
+
+<div class="prestamos-container">
+
+  <h2 class="web-titulo-sobre-oscuro">Asignar Roles a un Usuario</h2>
+
+  <p class="mensaje" *ngIf="mensaje">
+    {{ mensaje }}
+  </p>
+
+  <p class="error" *ngIf="error">
+    {{ error }}
+  </p>
+
+  <p *ngIf="cargando">
+    Cargando datos...
+  </p>
+
+  <div class="asignaciones-columnas">
+
+    <section class="seccion-asignacion">
+
+      <h3 class="web-titulo-sobre-oscuro">Usuarios</h3>
+
+      <div class="barra-filtros">
+        <div>
+          <label>Buscar usuario</label>
+          <input
+            type="text"
+            [(ngModel)]="busquedaUsuario"
+            (keyup.enter)="buscarUsuarios()"
+            placeholder="Nombre y apellidos">
+        </div>
+      </div>
+
+      <div class="tabla-contenedor">
+        <table>
+          <thead>
+            <tr>
+              <th>Seleccionar</th>
+              <th>Login</th>
+              <th>Nombre y apellidos</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            <tr *ngFor="let usuario of usuariosPagina">
+              <td>
+                <input
+                  type="radio"
+                  name="usuarioSeleccionado"
+                  [checked]="usuarioSeleccionado?.login === usuario.login"
+                  [disabled]="cargando || guardando"
+                  (change)="seleccionarUsuario(usuario)">
+              </td>
+
+              <td>{{ usuario.login }}</td>
+              <td>{{ nombreUsuario(usuario) }}</td>
+            </tr>
+
+            <tr *ngIf="!cargando && usuariosPagina.length === 0">
+              <td colspan="3">No se encontraron usuarios.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="paginacion">
+        <button class="web-boton web-pagina"
+          [disabled]="paginaUsuarios === 0"
+          (click)="cambiarPaginaUsuarios(paginaUsuarios - 1)">
+          Anterior
+        </button>
+
+        <span>
+          Página
+          {{ totalPaginasUsuarios === 0 ? 0 : paginaUsuarios + 1 }}
+          de {{ totalPaginasUsuarios }}
+        </span>
+
+        <button class="web-boton web-pagina"
+          [disabled]="paginaUsuarios + 1 >= totalPaginasUsuarios"
+          (click)="cambiarPaginaUsuarios(paginaUsuarios + 1)">
+          Siguiente
+        </button>
+      </div>
+
+    </section>
+
+    <section class="seccion-asignacion">
+
+      <h3 class="web-titulo-sobre-oscuro">Roles</h3>
+
+      <div class="barra-filtros">
+        <div>
+          <label>Buscar rol</label>
+          <input
+            type="text"
+            [(ngModel)]="busquedaRol"
+            (keyup.enter)="buscarRoles()"
+            placeholder="Nombre del rol">
+        </div>
+
+        <div>
+          <label>Mostrar</label>
+
+          <div class="estados">
+            <label>
+              <input
+                type="radio"
+                name="filtroAsignacion"
+                [checked]="filtroAsignacion === 'si'"
+                (change)="cambiarFiltro('si')">
+              Sí asignados
+            </label>
+
+            <label>
+              <input
+                type="radio"
+                name="filtroAsignacion"
+                [checked]="filtroAsignacion === 'no'"
+                (change)="cambiarFiltro('no')">
+              No asignados
+            </label>
+
+            <label>
+              <input
+                type="radio"
+                name="filtroAsignacion"
+                [checked]="filtroAsignacion === 'todos'"
+                (change)="cambiarFiltro('todos')">
+              Todos
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <p *ngIf="!usuarioSeleccionado">
+        Seleccione primero un usuario.
+      </p>
+
+      <div class="tabla-contenedor" *ngIf="usuarioSeleccionado">
+        <table>
+          <thead>
+            <tr>
+              <th>Asignar</th>
+              <th>Código</th>
+              <th>Nombre del rol</th>
+              <th>Estado</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            <tr *ngFor="let rol of rolesPagina">
+
+              <td>
+                <input
+                  type="checkbox"
+                  [checked]="estaAsignado(rol.codr)"
+                  [disabled]="cargando || guardando ||
+                    (rol.estado !== 1 && !estaAsignado(rol.codr)) ||
+                    (esMiUsuario(usuarioSeleccionado.login) &&
+                     estaAsignado(rol.codr))"
+                  (change)="cambiarAsignacion(
+                    rol,
+                    $any($event.target).checked
+                  )">
+              </td>
+
+              <td>{{ rol.codr }}</td>
+              <td>{{ rol.nombre }}</td>
+
+              <td>
+                <span
+                  [class.activo]="rol.estado === 1"
+                  [class.baja]="rol.estado === 0">
+                  {{ rol.estado === 1 ? 'Activo' : 'Baja' }}
+                </span>
+              </td>
+            </tr>
+
+            <tr *ngIf="!cargando && rolesPagina.length === 0">
+              <td colspan="4">No se encontraron roles.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="paginacion" *ngIf="usuarioSeleccionado">
+        <button class="web-boton web-pagina"
+          [disabled]="paginaRoles === 0"
+          (click)="cambiarPaginaRoles(paginaRoles - 1)">
+          Anterior
+        </button>
+
+        <span>
+          Página
+          {{ totalPaginasRoles === 0 ? 0 : paginaRoles + 1 }}
+          de {{ totalPaginasRoles }}
+        </span>
+
+        <button class="web-boton web-pagina"
+          [disabled]="paginaRoles + 1 >= totalPaginasRoles"
+          (click)="cambiarPaginaRoles(paginaRoles + 1)">
+          Siguiente
+        </button>
+      </div>
+
+    </section>
+
+  </div>
+
+</div>

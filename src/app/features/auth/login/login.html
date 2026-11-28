@@ -1,0 +1,69 @@
+
+<div class="login-box">
+
+  <div class="login-titulo">
+    Conexión al sistema..
+  </div>
+
+  <div class="login-contenido">
+
+    <form (ngSubmit)="ingresar()">
+
+      <div class="campo-login">
+        <label for="login">Usuario:</label>
+
+        <input
+          type="text"
+          id="login"
+          name="login"
+          [(ngModel)]="login"
+          [disabled]="ingresando"
+          autocomplete="username">
+      </div>
+
+      <div class="campo-login">
+        <label for="password">Password:</label>
+
+        <input
+          type="password"
+          id="password"
+          name="password"
+          [(ngModel)]="password"
+          [disabled]="ingresando"
+          autocomplete="current-password">
+      </div>
+
+      <div
+        class="mensaje-login"
+        *ngIf="mensaje">
+        {{ mensaje }}
+      </div>
+
+      <div class="login-botones">
+
+        <button class="web-boton web-primario"
+          type="submit"
+          [disabled]="ingresando">
+
+          {{
+            ingresando
+              ? 'Ingresando...'
+              : 'Aceptar'
+          }}
+
+        </button>
+
+        <button class="web-boton web-secundario"
+          type="button"
+          (click)="cancelar()"
+          [disabled]="ingresando">
+          Cancelar
+        </button>
+
+      </div>
+
+    </form>
+
+  </div>
+
+</div>

@@ -1,0 +1,213 @@
+
+<div class="prestamos-container">
+
+  <h2 class="web-titulo-sobre-oscuro">Asignar Menús a un Rol</h2>
+
+  <p class="mensaje" *ngIf="mensaje">
+    {{ mensaje }}
+  </p>
+
+  <p class="error" *ngIf="error">
+    {{ error }}
+  </p>
+
+  <p *ngIf="cargando">
+    Cargando datos...
+  </p>
+
+  <div class="asignaciones-columnas">
+
+    <section class="seccion-asignacion">
+
+      <h3 class="web-titulo-sobre-oscuro">Roles</h3>
+
+      <div class="barra-filtros">
+        <div>
+          <label>Buscar rol</label>
+          <input
+            type="text"
+            [(ngModel)]="busquedaRol"
+            (keyup.enter)="buscarRoles()"
+            placeholder="Nombre del rol">
+        </div>
+      </div>
+
+      <div class="tabla-contenedor">
+        <table>
+          <thead>
+            <tr>
+              <th>Seleccionar</th>
+              <th>Código</th>
+              <th>Nombre del rol</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            <tr *ngFor="let rol of rolesPagina">
+
+              <td>
+                <input
+                  type="radio"
+                  name="rolSeleccionado"
+                  [checked]="rolSeleccionado?.codr === rol.codr"
+                  [disabled]="cargando || guardando"
+                  (change)="seleccionarRol(rol)">
+              </td>
+
+              <td>{{ rol.codr }}</td>
+              <td>{{ rol.nombre }}</td>
+            </tr>
+
+            <tr *ngIf="!cargando && rolesPagina.length === 0">
+              <td colspan="3">
+                No se encontraron roles.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="paginacion">
+        <button class="web-boton web-pagina"
+          [disabled]="paginaRoles === 0"
+          (click)="cambiarPaginaRoles(paginaRoles - 1)">
+          Anterior
+        </button>
+
+        <span>
+          Página
+          {{ totalPaginasRoles === 0 ? 0 : paginaRoles + 1 }}
+          de {{ totalPaginasRoles }}
+        </span>
+
+        <button class="web-boton web-pagina"
+          [disabled]="paginaRoles + 1 >= totalPaginasRoles"
+          (click)="cambiarPaginaRoles(paginaRoles + 1)">
+          Siguiente
+        </button>
+      </div>
+
+    </section>
+
+    <section class="seccion-asignacion">
+
+      <h3 class="web-titulo-sobre-oscuro">Menús</h3>
+
+      <div class="barra-filtros">
+        <div>
+          <label>Buscar menú</label>
+          <input
+            type="text"
+            [(ngModel)]="busquedaMenu"
+            (keyup.enter)="buscarMenus()"
+            placeholder="Nombre del menú">
+        </div>
+
+        <div>
+          <label>Mostrar</label>
+
+          <div class="estados">
+            <label>
+              <input
+                type="radio"
+                name="filtroAsignacion"
+                [checked]="filtroAsignacion === 'si'"
+                (change)="cambiarFiltroAsignacion('si')">
+              Sí asignados
+            </label>
+
+            <label>
+              <input
+                type="radio"
+                name="filtroAsignacion"
+                [checked]="filtroAsignacion === 'no'"
+                (change)="cambiarFiltroAsignacion('no')">
+              No asignados
+            </label>
+
+            <label>
+              <input
+                type="radio"
+                name="filtroAsignacion"
+                [checked]="filtroAsignacion === 'todos'"
+                (change)="cambiarFiltroAsignacion('todos')">
+              Todos
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <p *ngIf="!rolSeleccionado">
+        Seleccione primero un rol.
+      </p>
+
+      <div class="tabla-contenedor" *ngIf="rolSeleccionado">
+        <table>
+          <thead>
+            <tr>
+              <th>Asignar</th>
+              <th>Código</th>
+              <th>Nombre del menú</th>
+              <th>Estado</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            <tr *ngFor="let menu of menusPagina">
+              <td>
+                <input
+                  type="checkbox"
+                  [checked]="estaAsignado(menu.codm)"
+                  [disabled]="cargando || guardando || menu.estado !== 1"
+                  (change)="cambiarAsignacion(
+                    menu,
+                    $any($event.target).checked
+                  )">
+              </td>
+
+              <td>{{ menu.codm }}</td>
+              <td>{{ menu.nombre }}</td>
+
+              <td>
+                <span
+                  [class.activo]="menu.estado === 1"
+                  [class.baja]="menu.estado === 0">
+                  {{ menu.estado === 1 ? 'Activo' : 'Baja' }}
+                </span>
+              </td>
+            </tr>
+
+            <tr *ngIf="!cargando && menusPagina.length === 0">
+              <td colspan="4">
+                No se encontraron menús.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="paginacion" *ngIf="rolSeleccionado">
+        <button class="web-boton web-pagina"
+          [disabled]="paginaMenus === 0"
+          (click)="cambiarPaginaMenus(paginaMenus - 1)">
+          Anterior
+        </button>
+
+        <span>
+          Página
+          {{ totalPaginasMenus === 0 ? 0 : paginaMenus + 1 }}
+          de {{ totalPaginasMenus }}
+        </span>
+
+        <button class="web-boton web-pagina"
+          [disabled]="paginaMenus + 1 >= totalPaginasMenus"
+          (click)="cambiarPaginaMenus(paginaMenus + 1)">
+          Siguiente
+        </button>
+      </div>
+
+    </section>
+
+  </div>
+
+</div>

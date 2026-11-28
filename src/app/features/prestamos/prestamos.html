@@ -1,0 +1,384 @@
+
+<div class="prestamos-container">
+
+  <h2 class="web-titulo-sobre-oscuro">Gestión de Préstamos</h2>
+
+  <div class="panel">
+
+    <div class="barra-filtros">
+
+      <div>
+        <label>Fecha inicio:</label>
+        <input type="date"
+          [(ngModel)]="filtroFechaInicio"
+          (change)="aplicarFiltros()">
+      </div>
+
+      <div>
+        <label>Fecha fin:</label>
+        <input type="date"
+          [(ngModel)]="filtroFechaFin"
+          (change)="aplicarFiltros()">
+      </div>
+
+      <div>
+        <label>Estudiante:</label>
+        <input type="text"
+          [(ngModel)]="filtroNombre"
+          (keyup.enter)="aplicarFiltros()"
+          placeholder="Nombre y apellidos">
+      </div>
+
+      <div class="estados">
+        <label>
+          <input type="radio" name="estadoPrestamo"
+            [value]="1"
+            [(ngModel)]="filtroEstado"
+            (change)="aplicarFiltros()">
+          Activos
+        </label>
+
+        <label>
+          <input type="radio" name="estadoPrestamo"
+            [value]="0"
+            [(ngModel)]="filtroEstado"
+            (change)="aplicarFiltros()">
+          Bajas
+        </label>
+
+        <label>
+          <input type="radio" name="estadoPrestamo"
+            [checked]="filtroEstado === null"
+            (change)="filtroEstado = null; aplicarFiltros()">
+          Todos
+        </label>
+      </div>
+
+      <button class="btn-nuevo web-boton web-primario"
+        (click)="nuevoPrestamo()">
+        + Nuevo Préstamo
+      </button>
+
+    </div>
+
+    <p class="mensaje" *ngIf="mensaje">{{ mensaje }}</p>
+    <p class="error" *ngIf="error && !mostrarFormulario">
+      {{ error }}
+    </p>
+
+    <div class="tabla-contenedor">
+      <table>
+        <thead>
+          <tr>
+            <th></th>
+            <th>Cód.</th>
+            <th>Fecha</th>
+            <th>Estudiante</th>
+            <th>F. Inicio</th>
+            <th>F. Fin</th>
+            <th>Tipo Pres.</th>
+            <th>Estado</th>
+            <th>B</th>
+            <th>V</th>
+          </tr>
+        </thead>
+        <tbody>
+
+          <tr *ngIf="cargando">
+            <td colspan="10">Cargando préstamos...</td>
+          </tr>
+
+          <tr *ngIf="!cargando && prestamosPagina.length === 0">
+            <td colspan="10">No hay préstamos registrados.</td>
+          </tr>
+
+          <tr *ngFor="let p of prestamosPagina">
+            <td>
+              <button class="btn-seleccionar web-boton web-icono web-seleccionar"
+                (click)="seleccionarPrestamo(p)" aria-label="Seleccionar">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg>
+              </button>
+            </td>
+            <td>{{ p.codp }}</td>
+            <td>{{ p.fecha }}</td>
+            <td>{{ nombreEstudiante(p.ci) }}</td>
+            <td>{{ p.fini }}</td>
+            <td>{{ p.ffin }}</td>
+            <td>{{ p.tipopres === 1 ? 'Domicilio' : 'Sala' }}</td>
+            <td>
+              <span [class.activo]="p.estado === 1"
+                    [class.baja]="p.estado === 0">
+                {{ p.estado === 1 ? 'Activo' : 'Baja' }}
+              </span>
+            </td>
+            <td>
+              <button class="btn-baja web-boton web-icono web-baja"
+                [disabled]="p.estado === 0"
+                (click)="prepararBaja(p)" aria-label="Dar de baja">
+                <svg class="icono-autor" viewBox="0 0 24 24" aria-hidden="true">
+                  <path class="papelera-tapa" d="M3 6h18M9 6V3h6v3"></path>
+                  <path d="m5 9 1 12h12l1-12M10 10v7M14 10v7"></path>
+                </svg>
+              </button>
+            </td>
+            <td>
+              <button class="btn-modificar web-boton web-icono web-imprimir"
+                (click)="abrirComprobante(p)" aria-label="Ver o imprimir">
+                <svg class="icono-autor icono-impresora" viewBox="0 0 24 24" aria-hidden="true">
+                  <path class="impresora-hoja" d="M7 8V3h10v5"></path>
+                  <path d="M6 17H3V8h18v9h-3M17 11h1"></path>
+                  <path class="impresora-salida" d="M7 14h10v7H7zM10 17h4"></path>
+                </svg>
+              </button>
+            </td>
+          </tr>
+
+        </tbody>
+      </table>
+    </div>
+
+    <div class="paginacion">
+      <button class="web-boton web-pagina" (click)="cambiarPagina(pagina - 1)"
+        [disabled]="pagina === 0">«</button>
+
+      <span>
+        Página {{ totalPaginas ? pagina + 1 : 0 }}
+        de {{ totalPaginas }}
+      </span>
+
+      <button class="web-boton web-pagina" (click)="cambiarPagina(pagina + 1)"
+        [disabled]="pagina + 1 >= totalPaginas">»</button>
+    </div>
+
+    <div class="detalle-prestamo">
+      <h3 class="web-titulo-sobre-oscuro">DETALLE DE PRÉSTAMO</h3>
+
+      <p *ngIf="!prestamoSeleccionado">
+        Seleccione un préstamo de la tabla superior.
+      </p>
+
+      <p *ngIf="prestamoSeleccionado">
+        Préstamo N.º {{ prestamoSeleccionado.codp }}
+      </p>
+
+      <div class="tabla-contenedor">
+        <table>
+          <thead>
+            <tr>
+              <th>Cód. Inventario</th>
+              <th>Título del ejemplar</th>
+              <th>Estado</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngIf="detalles.length === 0">
+              <td colspan="3">Sin detalles para mostrar.</td>
+            </tr>
+            <tr *ngFor="let d of detalles">
+              <td>{{ d.codinv }}</td>
+              <td>{{ tituloEjemplar(d.codinv) }}</td>
+              <td>
+                {{ d.estado === 1 ? 'Prestado' : 'Devuelto o anulado' }}
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="fondo-modal" *ngIf="mostrarFormulario">
+    <div class="modal formulario-modal formulario-prestamo">
+
+      <h3>Adicionar Nuevo Préstamo</h3>
+
+      <div class="campos-prestamo">
+        <label for="prestamo-fecha">Fecha *</label>
+        <input id="prestamo-fecha" type="date" [(ngModel)]="formulario.fecha">
+
+        <label for="prestamo-inicio">Fecha Inicio *</label>
+        <input id="prestamo-inicio" type="date" [(ngModel)]="formulario.fini">
+
+        <label for="prestamo-fin">Fecha Fin *</label>
+        <input id="prestamo-fin" type="date" [(ngModel)]="formulario.ffin">
+
+        <span id="prestamo-tipo">Tipo de préstamo *</span>
+        <div class="estados" role="radiogroup" aria-labelledby="prestamo-tipo">
+          <label>
+            <input type="radio" name="tipoPrestamo" [value]="2" [(ngModel)]="formulario.tipopres">
+            En sala
+          </label>
+          <label>
+            <input type="radio" name="tipoPrestamo" [value]="1" [(ngModel)]="formulario.tipopres">
+            Domicilio
+          </label>
+        </div>
+
+        <label for="prestamo-estudiante">Estudiante *</label>
+        <div class="selector-estudiante">
+          <input type="text" aria-label="Buscar estudiante por nombre o apellidos"
+            [(ngModel)]="busquedaEstudiante"
+            (input)="filtrarEstudiantes()"
+            placeholder="Buscar nombre y apellidos">
+
+          <select id="prestamo-estudiante" [(ngModel)]="formulario.ci">
+            <option [ngValue]="0">Seleccione estudiante</option>
+            <option *ngFor="let e of estudiantesFiltrados" [ngValue]="e.ci">
+              {{ e.nombre }} {{ e.ap }} {{ e.am }} - CI: {{ e.ci }}
+            </option>
+          </select>
+        </div>
+      </div>
+
+      <fieldset class="detalle-formulario-prestamo">
+        <legend>Detalle de ejemplares</legend>
+
+        <div class="tabla-contenedor">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">N.º</th>
+                <th scope="col">Cód. inv.</th>
+                <th scope="col">Título del ejemplar</th>
+                <th scope="col">Quitar</th>
+              </tr>
+            </thead>
+            <tbody>
+              @if (!ejemplares.length) {
+                <tr><td colspan="4">No hay ejemplares libres disponibles.</td></tr>
+              } @else {
+                @for (codigo of filasEjemplares; track $index; let i = $index) {
+                  <tr>
+                    <td>{{ i + 1 }}</td>
+                    <td>{{ codigo ?? '—' }}</td>
+                    <td>
+                      <select [(ngModel)]="filasEjemplares[i]"
+                        [attr.aria-label]="'Ejemplar de la fila ' + (i + 1)"
+                        [disabled]="guardando">
+                        <option [ngValue]="null">Seleccione un ejemplar libre</option>
+                        <option *ngFor="let e of ejemplares" [ngValue]="e.codinv"
+                          [disabled]="e.codinv !== codigo && filasEjemplares.includes(e.codinv)">
+                          {{ tituloEjemplar(e.codinv) }} · {{ e.codinv }}
+                        </option>
+                      </select>
+                    </td>
+                    <td>
+                      <button type="button" class="web-boton web-baja"
+                        [attr.aria-label]="'Quitar ejemplar de la fila ' + (i + 1)"
+                        (click)="quitarFilaEjemplar(i)"
+                        [disabled]="guardando || (filasEjemplares.length === 1 && codigo === null)">
+                        ×
+                      </button>
+                    </td>
+                  </tr>
+                }
+              }
+            </tbody>
+          </table>
+        </div>
+
+        <button type="button" class="web-boton web-primario"
+          (click)="agregarFilaEjemplar()"
+          [disabled]="guardando || filasEjemplares.length >= ejemplares.length">
+          + Agregar ejemplar
+        </button>
+      </fieldset>
+
+      <p class="error" *ngIf="error">{{ error }}</p>
+
+      <div class="acciones">
+        <button class="web-boton web-primario" (click)="prepararGuardado()"
+          [disabled]="guardando">
+          Guardar
+        </button>
+
+        <button class="btn-cancelar web-boton web-secundario"
+          (click)="cerrarFormulario()"
+          [disabled]="guardando">
+          Cancelar
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="fondo-modal" *ngIf="mostrarConfirmacion">
+    <div class="modal">
+
+      <h3>Confirmación</h3>
+
+      <p *ngIf="accion === 'guardar'">
+        ¿Desea registrar el préstamo de los ejemplares seleccionados?
+      </p>
+
+      <p *ngIf="accion === 'baja'">
+        ¿Está seguro de dar de baja este préstamo?
+      </p>
+
+      <div class="acciones">
+        <button class="web-boton web-primario" (click)="confirmarAccion()"
+          [disabled]="guardando">
+          Aceptar
+        </button>
+
+        <button class="btn-cancelar web-boton web-secundario"
+          (click)="cancelarConfirmacion()"
+          [disabled]="guardando">
+          Cancelar
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="fondo-modal" *ngIf="mostrarComprobante && prestamoSeleccionado">
+    <div class="modal formulario-modal">
+
+      <div id="comprobante-prestamo">
+        <h3>Comprobante de Préstamo</h3>
+
+        <p><b>N.º Préstamo:</b> {{ prestamoSeleccionado.codp }}</p>
+        <p><b>Fecha:</b> {{ prestamoSeleccionado.fecha }}</p>
+        <p><b>Estudiante:</b> {{ nombreEstudiante(prestamoSeleccionado.ci) }}</p>
+        <p><b>CI:</b> {{ prestamoSeleccionado.ci }}</p>
+        <p><b>Desde:</b> {{ prestamoSeleccionado.fini }}</p>
+        <p><b>Hasta:</b> {{ prestamoSeleccionado.ffin }}</p>
+        <p>
+          <b>Tipo:</b>
+          {{ prestamoSeleccionado.tipopres === 1 ? 'Domicilio' : 'Sala' }}
+        </p>
+
+        <h4>Ejemplares</h4>
+
+        <table>
+          <thead>
+            <tr>
+              <th>Inventario</th>
+              <th>Título</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let d of detalles">
+              <td>{{ d.codinv }}</td>
+              <td>{{ tituloEjemplar(d.codinv) }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="acciones">
+        <button class="web-boton web-imprimir" (click)="imprimirComprobante()">
+          Imprimir
+        </button>
+
+        <button class="btn-cancelar web-boton web-secundario"
+          (click)="mostrarComprobante = false">
+          Cerrar
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+</div>

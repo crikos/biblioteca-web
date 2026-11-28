@@ -1,0 +1,178 @@
+
+
+
+button.web-boton {
+  --boton-fondo: #1976d2;
+  --boton-texto: #fff;
+  --boton-hover: #1565c0;
+  --boton-borde: transparent;
+  background: var(--boton-fondo) !important;
+  color: var(--boton-texto) !important;
+  border: 1px solid var(--boton-borde) !important;
+  border-radius: 6px !important;
+  transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+
+button.web-boton:hover:not(:disabled) {
+  background: var(--boton-hover) !important;
+}
+
+button.web-boton:focus-visible {
+  outline: 2px solid #1976d2;
+  outline-offset: 2px;
+}
+
+button.web-boton:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+button.web-boton:is(.web-secundario, .web-filtro, .web-pagina) {
+  --boton-fondo: #eceff1;
+  --boton-texto: #455a64;
+  --boton-hover: #cfd8dc;
+}
+
+button.web-boton:is(.web-filtro, .web-pagina) {
+  --boton-borde: #cfd8dc;
+}
+
+button.web-boton.web-pagina {
+  --boton-fondo: #fff;
+  --boton-hover: #e3f2fd;
+}
+
+button.web-boton:is(.web-filtro.activo, .web-pagina.pagina-activa, .web-pagina.activa, .web-pagina.activo) {
+  --boton-fondo: #1976d2;
+  --boton-borde: #1976d2;
+  --boton-texto: #fff;
+  --boton-hover: #1565c0;
+}
+
+button.web-boton.web-baja {
+  --boton-fondo: #d32f2f;
+  --boton-hover: #c62828;
+}
+
+button.web-boton:is(.web-habilitar, .web-seleccionar) {
+  --boton-fondo: #388e3c;
+  --boton-hover: #2e7d32;
+}
+
+button.web-boton:is(.web-ver, .web-imprimir.web-icono, .web-acceso) {
+  --boton-fondo: #607d8b;
+  --boton-hover: #546e7a;
+}
+
+button.web-boton.web-imprimir:not(.web-icono) {
+  --boton-fondo: #546e7a;
+  --boton-hover: #455a64;
+}
+
+button.web-boton.web-icono {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  width: 40px !important;
+  height: 40px !important;
+  padding: 6px !important;
+  border-radius: 9px !important;
+}
+
+button.web-boton.web-icono:active:not(:disabled) {
+  transform: scale(0.95);
+}
+
+button.web-acceso .acceso-estado.si {
+  color: #e3ffe9;
+}
+
+button.web-acceso .acceso-estado.no {
+  color: #fff0f0;
+}
+
+button.web-icono > svg {
+  display: block;
+  width: 23px;
+  height: 23px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  overflow: visible;
+}
+
+button.web-icono .papelera-tapa {
+  transform-box: view-box;
+  transform-origin: 5px 6px;
+}
+
+button.web-icono .lapiz-autor {
+  transform-box: view-box;
+  transform-origin: 12px 12px;
+}
+
+button.web-icono .icono-habilitar {
+  transform-origin: center;
+}
+
+button.web-baja:is(:hover, :focus-visible):not(:disabled) .papelera-tapa {
+  animation: web-abrir-papelera 0.85s ease-in-out infinite;
+}
+
+button.web-editar:is(:hover, :focus-visible):not(:disabled) .lapiz-autor {
+  animation: web-escribir 0.5s ease-in-out infinite alternate;
+}
+
+button.web-habilitar:is(:hover, :focus-visible):not(:disabled) .icono-habilitar {
+  animation: web-girar 1.3s ease-in-out infinite;
+}
+
+button.web-imprimir:is(:hover, :focus-visible):not(:disabled) .impresora-hoja {
+  animation: web-alimentar-impresora 1.2s ease-in-out infinite;
+}
+
+button.web-imprimir:is(:hover, :focus-visible):not(:disabled) .impresora-salida {
+  animation: web-imprimir-hoja 0.8s ease-in-out infinite alternate;
+}
+
+@keyframes web-abrir-papelera {
+  0%, 100% { transform: rotate(0deg); }
+  45%, 65% { transform: rotate(-38deg) translateY(-1px); }
+}
+
+@keyframes web-escribir {
+  from { transform: translate(-1px, 1px) rotate(-6deg); }
+  to { transform: translate(2px, -2px) rotate(6deg); }
+}
+
+@keyframes web-girar {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes web-alimentar-impresora {
+  0%, 100% { transform: translateY(0); }
+  45% { transform: translateY(-4px); }
+  75% { transform: translateY(1px); }
+}
+
+@keyframes web-imprimir-hoja {
+  from { transform: translateY(-1px); }
+  to { transform: translateY(4px); }
+}
+
+.web-titulo-sobre-oscuro {
+  color: #f8fafc !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  button.web-boton,
+  button.web-icono svg,
+  button.web-icono svg path {
+    animation: none !important;
+    transition: none;
+    transform: none !important;
+  }
+}

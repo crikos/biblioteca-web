@@ -1,0 +1,501 @@
+
+<div class="ejemplares-container">
+
+  <h2 class="web-titulo-sobre-oscuro">Gestión de Ejemplares</h2>
+
+  <div class="panel">
+
+    <div class="barra-filtros">
+
+      <div>
+        <label>Filtro:</label>
+        <input
+          type="text"
+          [(ngModel)]="filtroTitulo"
+          (keyup.enter)="aplicarFiltros()"
+          placeholder="Título del texto">
+      </div>
+
+      <div>
+        <label>Editorial:</label>
+        <select
+          [(ngModel)]="filtroEditorial"
+          (change)="aplicarFiltros()">
+
+          <option [ngValue]="0">Todas</option>
+
+          <option
+            *ngFor="let e of editoriales"
+            [ngValue]="e.code">
+            {{ e.nombre }}
+          </option>
+        </select>
+      </div>
+
+      <div>
+        <label>Áreas:</label>
+        <select
+          [(ngModel)]="filtroArea"
+          (change)="aplicarFiltros()">
+
+          <option [ngValue]="0">Todas</option>
+
+          <option
+            *ngFor="let a of areas"
+            [ngValue]="a.coda">
+            {{ a.nombre }}
+          </option>
+        </select>
+      </div>
+
+      <div>
+        <label>Tipos:</label>
+        <select
+          [(ngModel)]="filtroTipo"
+          (change)="aplicarFiltros()">
+
+          <option [ngValue]="0">Todos</option>
+
+          <option
+            *ngFor="let t of tipos"
+            [ngValue]="t.codtipo">
+            {{ t.nombre }}
+          </option>
+        </select>
+      </div>
+
+      <div class="estados">
+        <label>
+          <input
+            type="radio"
+            name="estadoTexto"
+            [value]="1"
+            [(ngModel)]="filtroEstadoTexto"
+            (change)="aplicarFiltros()">
+          Activos
+        </label>
+
+        <label>
+          <input
+            type="radio"
+            name="estadoTexto"
+            [value]="0"
+            [(ngModel)]="filtroEstadoTexto"
+            (change)="aplicarFiltros()">
+          Bajas
+        </label>
+
+        <label>
+          <input
+            type="radio"
+            name="estadoTexto"
+            [checked]="filtroEstadoTexto === null"
+            (change)="filtroEstadoTexto = null; aplicarFiltros()">
+          Todos
+        </label>
+      </div>
+
+    </div>
+
+    <p class="mensaje" *ngIf="mensaje">
+      {{ mensaje }}
+    </p>
+
+    <p class="error" *ngIf="error && !mostrarFormulario">
+      {{ error }}
+    </p>
+
+    <div class="tabla-contenedor">
+
+      <table>
+        <thead>
+          <tr>
+            <th>Selección</th>
+            <th>Título</th>
+            <th>Área</th>
+            <th>Editorial</th>
+            <th>Tipos</th>
+            <th>Estado</th>
+          </tr>
+        </thead>
+
+        <tbody>
+
+          <tr *ngIf="cargando">
+            <td colspan="6">
+              Cargando textos...
+            </td>
+          </tr>
+
+          <tr *ngIf="!cargando && textosPagina.length === 0">
+            <td colspan="6">
+              No se encontraron textos.
+            </td>
+          </tr>
+
+          <tr
+            *ngFor="let texto of textosPagina"
+            [class.fila-seleccionada]="
+              textoSeleccionado?.codt === texto.codt
+            ">
+
+            <td>
+              <button
+                class="btn-seleccionar web-boton web-icono web-seleccionar"
+                (click)="seleccionarTexto(texto)"
+                [attr.aria-pressed]="textoSeleccionado?.codt === texto.codt"
+                title="Gestionar ejemplares de este texto" aria-label="Seleccionar">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg>
+              </button>
+            </td>
+
+            <td>{{ texto.titulo }}</td>
+
+            <td>{{ nombreArea(texto.coda) }}</td>
+
+            <td>{{ nombreEditorial(texto.code) }}</td>
+
+            <td>{{ nombresTipos(texto.codt) }}</td>
+
+            <td>
+              <span
+                [class.activo]="texto.estado === 1"
+                [class.baja]="texto.estado === 0">
+
+                {{ texto.estado === 1 ? 'Activo' : 'Baja' }}
+
+              </span>
+            </td>
+          </tr>
+
+        </tbody>
+      </table>
+
+    </div>
+
+    <nav class="paginacion" *ngIf="totalPaginasTextos > 0" aria-label="Páginas de textos">
+      <button type="button" class="web-boton web-pagina" aria-label="Página anterior"
+        (click)="cambiarPaginaTextos(paginaTextos - 1)"
+        [disabled]="paginaTextos === 0">
+        «
+      </button>
+
+      <button type="button" class="web-boton web-pagina"
+        *ngFor="let numero of paginasVisibles(paginaTextos, totalPaginasTextos)"
+        [class.pagina-activa]="numero === paginaTextos"
+        [attr.aria-current]="numero === paginaTextos ? 'page' : null"
+        [attr.aria-label]="'Página ' + (numero + 1)"
+        (click)="cambiarPaginaTextos(numero)">
+        {{ numero + 1 }}
+      </button>
+
+      <button type="button" class="web-boton web-pagina" aria-label="Página siguiente"
+        (click)="cambiarPaginaTextos(paginaTextos + 1)"
+        [disabled]="paginaTextos + 1 >= totalPaginasTextos">
+        »
+      </button>
+    </nav>
+
+    <div class="detalle-ejemplares">
+
+      <h3>DETALLE DE EJEMPLARES</h3>
+
+      <p
+        class="texto-elegido"
+        *ngIf="textoSeleccionado">
+
+        Texto seleccionado:
+        <strong>{{ textoSeleccionado.titulo }}</strong>
+
+      </p>
+
+      <p
+        class="texto-elegido"
+        *ngIf="!textoSeleccionado">
+
+        Seleccione primero un texto de la tabla superior.
+
+      </p>
+
+      <div class="barra-detalle">
+
+        <div class="estados">
+
+          <label>
+            <input
+              type="radio"
+              name="estadoEjemplar"
+              [checked]="filtroEstadoEjemplar === 1"
+              (change)="cambiarFiltroEjemplares(1)">
+            Activos
+          </label>
+
+          <label>
+            <input
+              type="radio"
+              name="estadoEjemplar"
+              [checked]="filtroEstadoEjemplar === 0"
+              (change)="cambiarFiltroEjemplares(0)">
+            Bajas
+          </label>
+
+        </div>
+
+        <button
+          class="btn-nuevo web-boton web-primario"
+          (click)="nuevoEjemplar()"
+          [disabled]="
+            !textoSeleccionado ||
+            textoSeleccionado.estado !== 1
+          ">
+          + Nuevo Ejemplar
+        </button>
+
+      </div>
+
+      <div class="tabla-contenedor">
+
+        <table>
+          <thead>
+            <tr>
+              <th>Código de inventario</th>
+              <th>Disponible</th>
+              <th>Estado</th>
+              <th>Modificar</th>
+              <th>Baja</th>
+              <th>Habilitar</th>
+            </tr>
+          </thead>
+
+          <tbody>
+
+            <tr *ngIf="cargandoEjemplares">
+              <td colspan="6">
+                Cargando ejemplares...
+              </td>
+            </tr>
+
+            <tr
+              *ngIf="
+                !cargandoEjemplares &&
+                ejemplaresPagina.length === 0
+              ">
+
+              <td colspan="6">
+                No hay ejemplares para mostrar.
+              </td>
+            </tr>
+
+            <tr *ngFor="let ejemplar of ejemplaresPagina">
+
+              <td>{{ ejemplar.codinv }}</td>
+
+              <td>
+                {{
+                  ejemplar.disponible === 1
+                    ? 'Libre'
+                    : 'Ocupado'
+                }}
+              </td>
+
+              <td>
+                <span
+                  [class.activo]="ejemplar.estado === 1"
+                  [class.baja]="ejemplar.estado === 0">
+
+                  {{
+                    ejemplar.estado === 1
+                      ? 'Activo'
+                      : 'Baja'
+                  }}
+
+                </span>
+              </td>
+
+              <td>
+                <button
+                  class="btn-modificar web-boton web-icono web-editar"
+                  [disabled]="ejemplar.estado === 0"
+                  (click)="modificarEjemplar(ejemplar)"
+                  title="Modificar inventario" aria-label="Modificar">
+                  <svg class="icono-autor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M14 3H5v18h14v-8M3 7h4M3 12h4M3 17h4M9 17h4"></path>
+                    <path class="lapiz-autor" d="m10 13 1-4 7-7 3 3-7 7zM17 3l3 3"></path>
+                  </svg>
+                </button>
+              </td>
+
+              <td>
+                <button
+                  class="btn-baja web-boton web-icono web-baja"
+                  [disabled]="ejemplar.estado === 0"
+                  (click)="prepararEstado(ejemplar, 'baja')"
+                  title="Dar de baja" aria-label="Dar de baja">
+                  <svg class="icono-autor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path class="papelera-tapa" d="M3 6h18M9 6V3h6v3"></path>
+                    <path d="m5 9 1 12h12l1-12M10 10v7M14 10v7"></path>
+                  </svg>
+                </button>
+              </td>
+
+              <td>
+                <button
+                  class="btn-habilitar web-boton web-icono web-habilitar"
+                  [disabled]="ejemplar.estado === 1"
+                  (click)="prepararEstado(ejemplar, 'habilitar')"
+                  title="Habilitar ejemplar" aria-label="Habilitar">
+                  <svg class="icono-autor icono-habilitar" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M20 10a8 8 0 1 0-2 8M20 3v7h-7"></path>
+                  </svg>
+                </button>
+              </td>
+
+            </tr>
+
+          </tbody>
+        </table>
+
+      </div>
+
+      <nav class="paginacion" *ngIf="totalPaginasEjemplares > 0" aria-label="Páginas de ejemplares">
+        <button type="button" class="web-boton web-pagina" aria-label="Página anterior"
+          (click)="cambiarPaginaEjemplares(paginaEjemplares - 1)"
+          [disabled]="paginaEjemplares === 0">
+          «
+        </button>
+
+        <button type="button" class="web-boton web-pagina"
+          *ngFor="let numero of paginasVisibles(paginaEjemplares, totalPaginasEjemplares)"
+          [class.pagina-activa]="numero === paginaEjemplares"
+          [attr.aria-current]="numero === paginaEjemplares ? 'page' : null"
+          [attr.aria-label]="'Página ' + (numero + 1)"
+          (click)="cambiarPaginaEjemplares(numero)">
+          {{ numero + 1 }}
+        </button>
+
+        <button type="button" class="web-boton web-pagina" aria-label="Página siguiente"
+          (click)="cambiarPaginaEjemplares(paginaEjemplares + 1)"
+          [disabled]="paginaEjemplares + 1 >= totalPaginasEjemplares">
+          »
+        </button>
+      </nav>
+
+    </div>
+
+  </div>
+
+  <div class="fondo-modal" *ngIf="mostrarFormulario">
+
+    <div class="modal">
+
+      <h3>
+        {{
+          editando
+            ? 'Modificar Datos del Ejemplar'
+            : 'Adicionar Nuevo Ejemplar'
+        }}
+      </h3>
+
+      <p *ngIf="textoSeleccionado">
+        <strong>Texto:</strong>
+        {{ textoSeleccionado.titulo }}
+      </p>
+
+      <div *ngIf="editando" class="campo">
+
+        <label>Dato Anterior:</label>
+
+        <input
+          type="number"
+          [value]="codinvAnterior"
+          disabled>
+
+      </div>
+
+      <div class="campo">
+
+        <label>
+          {{
+            editando
+              ? 'Nro. Inventario Nuevo:'
+              : 'Nro. Inventario:'
+          }}
+        </label>
+
+        <input
+          type="number"
+          min="1"
+          step="1"
+          [(ngModel)]="codinvNuevo">
+
+      </div>
+
+      <p class="error" *ngIf="error">
+        {{ error }}
+      </p>
+
+      <div class="acciones">
+
+        <button class="web-boton web-primario"
+          (click)="prepararGuardado()"
+          [disabled]="guardando">
+
+          {{ editando ? 'Modificar' : 'Guardar' }}
+
+        </button>
+
+        <button
+          class="btn-cancelar web-boton web-secundario"
+          (click)="cerrarFormulario()"
+          [disabled]="guardando">
+
+          Cancelar
+
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  <div class="fondo-modal" *ngIf="mostrarConfirmacion">
+
+    <div class="modal">
+
+      <h3>Confirmación</h3>
+
+      <p *ngIf="accion === 'guardar'">
+        ¿Desea guardar los datos del ejemplar?
+      </p>
+
+      <p *ngIf="accion === 'baja'">
+        ¿Está seguro de dar de baja este ejemplar?
+      </p>
+
+      <p *ngIf="accion === 'habilitar'">
+        ¿Está seguro de habilitar este ejemplar?
+      </p>
+
+      <div class="acciones">
+
+        <button class="web-boton web-primario"
+          (click)="confirmarAccion()"
+          [disabled]="guardando">
+          Aceptar
+        </button>
+
+        <button
+          class="btn-cancelar web-boton web-secundario"
+          (click)="cancelarConfirmacion()"
+          [disabled]="guardando">
+          Cancelar
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</div>

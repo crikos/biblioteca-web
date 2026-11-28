@@ -1,0 +1,22 @@
+.devoluciones .barra-filtros > .estados {
+  flex: 0 0 auto;
+  min-width: 0;
+  margin-inline-start: auto;
+  padding-bottom: 8px;
+}
+
+.devoluciones .paginacion {
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.devoluciones .detalle-prestamo {
+  width: min(100%, 660px);
+  margin-inline: auto;
+}
+
+@media (max-width: 768px) {
+  .devoluciones .barra-filtros > .estados {
+    margin-inline-start: 0;
+  }
+}

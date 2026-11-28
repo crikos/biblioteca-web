@@ -1,0 +1,224 @@
+
+<div class="prestamos-container busqueda-digital">
+
+  <h2 class="web-titulo-sobre-oscuro">Gestión de Búsquedas de Ejemplares Digitales</h2>
+
+  <p class="error" *ngIf="error">{{ error }}</p>
+
+  <fieldset class="panel-busqueda">
+    <legend>Buscar ejemplares por</legend>
+
+    <div class="campos-busqueda">
+
+      <div>
+        <label for="busqueda-titulo">Título</label>
+        <input
+          id="busqueda-titulo"
+          type="text"
+          [(ngModel)]="filtros.titulo"
+          (keyup.enter)="buscar()"
+          placeholder="Título del ejemplar">
+      </div>
+
+      <div>
+        <label for="busqueda-autor">Autor</label>
+        <input
+          id="busqueda-autor"
+          type="text"
+          [(ngModel)]="filtros.autor"
+          (keyup.enter)="buscar()"
+          placeholder="Nombre y apellido">
+      </div>
+
+      <div>
+        <label for="busqueda-area">Áreas</label>
+        <select id="busqueda-area" [(ngModel)]="filtros.area">
+          <option [ngValue]="0">
+            Seleccionar un Área
+          </option>
+
+          <option
+            *ngFor="let area of areas"
+            [ngValue]="area.coda">
+            {{ area.nombre }}
+          </option>
+        </select>
+      </div>
+
+      <div>
+        <label for="busqueda-editorial">Editoriales</label>
+        <select id="busqueda-editorial" [(ngModel)]="filtros.editorial">
+          <option [ngValue]="0">
+            Seleccionar una Editorial
+          </option>
+
+          <option
+            *ngFor="let editorial of editoriales"
+            [ngValue]="editorial.code">
+            {{ editorial.nombre }}
+          </option>
+        </select>
+      </div>
+
+      <div>
+        <label for="busqueda-tipo">Tipos</label>
+        <select id="busqueda-tipo" [(ngModel)]="filtros.tipo">
+          <option [ngValue]="0">
+            Seleccionar un Tipo
+          </option>
+
+          <option
+            *ngFor="let tipo of tipos"
+            [ngValue]="tipo.codtipo">
+            {{ tipo.nombre }}
+          </option>
+        </select>
+      </div>
+
+    </div>
+
+    <div class="acciones">
+      <button
+        class="btn-nuevo web-boton web-primario"
+        [disabled]="cargando"
+        (click)="buscar()">
+        Buscar
+      </button>
+
+      <button
+        class="btn-cancelar web-boton web-secundario"
+        [disabled]="cargando"
+        (click)="limpiarFiltros()">
+        Limpiar
+      </button>
+    </div>
+
+  </fieldset>
+
+  <fieldset class="panel-resultados">
+    <legend>Resultados de búsqueda</legend>
+
+    <p>
+      <strong>Cantidades encontradas:</strong>
+      {{ resultados.length }}
+    </p>
+
+    <p *ngIf="cargando">
+      Buscando ejemplares...
+    </p>
+
+    <div class="tabla-contenedor">
+
+      <table>
+        <thead>
+          <tr>
+            <th>N.º</th>
+            <th>Ejemplares encontrados</th>
+          </tr>
+        </thead>
+
+        <tbody>
+
+          <tr *ngFor="
+            let texto of resultadosPagina;
+            let i = index
+          ">
+
+            <td>
+              {{ pagina * tamanoPagina + i + 1 }}
+            </td>
+
+            <td class="datos-ejemplar">
+
+              <button type="button" class="titulo-ejemplar"
+                [disabled]="abriendo"
+                [attr.aria-label]="'Ver PDF de ' + texto.titulo"
+                (click)="abrirDocumento(texto)">
+                {{ texto.titulo }}
+              </button>
+
+              <p>
+                {{ texto.autor || 'Autor no registrado' }}
+                -
+                {{ texto.editorial || 'Sin editorial' }}
+                -
+                {{ texto.fechapub
+                  ? (texto.fechapub | date:'dd/MM/yyyy':'UTC')
+                  : 'Sin fecha' }}
+                -
+                {{ texto.area || 'Sin área' }}
+                -
+                {{ texto.tipo || 'Sin tipo' }}
+              </p>
+
+            </td>
+
+          </tr>
+
+          <tr
+            *ngIf="!cargando && resultadosPagina.length === 0">
+            <td colspan="2">
+              No se encontraron ejemplares digitales.
+            </td>
+          </tr>
+
+        </tbody>
+      </table>
+
+    </div>
+
+    <nav class="paginacion" *ngIf="totalPaginas > 1" aria-label="Páginas de resultados">
+      <button type="button" class="web-boton web-pagina" aria-label="Página anterior"
+        [disabled]="pagina === 0"
+        (click)="cambiarPagina(pagina - 1)">
+        ‹
+      </button>
+
+      <button type="button" class="web-boton web-pagina"
+        *ngFor="let numero of paginasVisibles"
+        [class.pagina-activa]="pagina === numero"
+        [attr.aria-current]="pagina === numero ? 'page' : null"
+        [attr.aria-label]="'Página ' + (numero + 1)"
+        (click)="cambiarPagina(numero)">
+        {{ numero + 1 }}
+      </button>
+
+      <button type="button" class="web-boton web-pagina" aria-label="Página siguiente"
+        [disabled]="pagina + 1 >= totalPaginas"
+        (click)="cambiarPagina(pagina + 1)">
+        ›
+      </button>
+    </nav>
+  </fieldset>
+
+  <div class="fondo-modal visor-fondo" *ngIf="mostrarVisor">
+
+    <div class="modal visor-modal">
+
+      <h3>
+        Vista del ejemplar seleccionado
+      </h3>
+
+      <p>
+        {{ textoSeleccionado?.titulo }}
+      </p>
+
+      <iframe
+        *ngIf="pdfSeguro"
+        [src]="pdfSeguro"
+        title="Vista del ejemplar PDF">
+      </iframe>
+
+      <div class="acciones">
+        <button
+          class="btn-cancelar web-boton web-secundario"
+          (click)="cerrarVisor()">
+          Cerrar
+        </button>
+      </div>
+
+    </div>
+
+  </div>
+
+</div>

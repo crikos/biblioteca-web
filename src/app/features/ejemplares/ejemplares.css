@@ -1,0 +1,270 @@
+
+.ejemplares-container {
+  padding: 20px;
+  width: 100%;
+  box-sizing: border-box;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.ejemplares-container h2 {
+  margin: 0 0 20px;
+  color: #111;
+  font-size: 22px;
+}
+
+.panel {
+  background: #f4f5f7;
+  padding: 20px;
+  border-radius: 6px;
+  box-shadow: 0 2px 8px #00000020;
+  color: #222;
+}
+
+.barra-filtros {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.barra-filtros > div {
+  min-width: 135px;
+}
+
+.barra-filtros label,
+.campo label {
+  display: block;
+  font-size: 13px;
+  margin-bottom: 5px;
+}
+
+.barra-filtros input[type="text"],
+.barra-filtros select,
+.campo input {
+  width: 100%;
+  padding: 8px;
+  border: 1px solid #bfc7cf;
+  border-radius: 4px;
+  box-sizing: border-box;
+  background: white;
+  color: #222;
+}
+
+.barra-filtros > .estados {
+  margin-inline-start: auto;
+}
+
+.estados {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.estados label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0;
+  white-space: nowrap;
+}
+
+.tabla-contenedor {
+  width: 100%;
+  overflow-x: auto;
+  box-sizing: border-box;
+  border: 1px solid #e0e5eb;
+  border-radius: 8px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background: white;
+  font-size: 13px;
+}
+
+th {
+  padding: 15px 12px;
+  background: #eef3f8;
+  color: #37474f;
+  border-bottom: 2px solid #dce3e9;
+  text-align: center;
+  font-size: 16px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+td {
+  padding: 9px;
+  text-align: center;
+  font-size: 15px;
+  border-bottom: 1px solid #d7dde2;
+}
+
+tbody tr:hover {
+  background: #e9f2f5;
+}
+
+.fila-seleccionada {
+  background: #d7ecf0 !important;
+}
+
+.activo {
+  color: #168632;
+  font-weight: bold;
+}
+
+.baja {
+  color: #d43131;
+  font-weight: bold;
+}
+
+button {
+  border: 0;
+  border-radius: 4px;
+  padding: 8px 12px;
+  background: #2889bf;
+  color: white;
+  cursor: pointer;
+}
+
+button:hover:not(:disabled) {
+  filter: brightness(0.9);
+}
+
+button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.btn-seleccionar {
+  background: #248597;
+  border-radius: 50%;
+  padding: 5px 9px;
+}
+
+.btn-nuevo {
+  background: #208b4e;
+}
+
+.btn-modificar {
+  background: #2589b5;
+}
+
+.btn-baja {
+  background: #cc3b3b;
+}
+
+.btn-habilitar {
+  background: #218b66;
+}
+
+.btn-cancelar {
+  background: #747d86;
+}
+
+.paginacion {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 14px 0;
+  font-size: 13px;
+}
+
+.detalle-ejemplares {
+  border-top: 2px solid #bec8d0;
+  width: min(100%, 760px);
+  margin: 20px auto 0;
+  padding-top: 18px;
+}
+
+.detalle-ejemplares h3 {
+  text-align: center;
+  margin: 0 0 12px;
+  color: #263238;
+  font-size: 17px;
+}
+
+.texto-elegido {
+  text-align: center;
+  font-size: 13px;
+}
+
+.barra-detalle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 15px 0;
+}
+
+.fondo-modal {
+  position: fixed;
+  inset: 0;
+  background: #00000095;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2000;
+  padding: 15px;
+}
+
+.modal {
+  background: #fff;
+  color: #222;
+  border-radius: 7px;
+  padding: 25px;
+  width: 100%;
+  max-width: 420px;
+  box-sizing: border-box;
+  box-shadow: 0 8px 25px #00000050;
+}
+
+.modal h3 {
+  margin: 0 0 18px;
+  font-size: 19px;
+  text-align: center;
+}
+
+.campo {
+  margin: 14px 0;
+}
+
+.acciones {
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+  margin-top: 20px;
+}
+
+.mensaje {
+  color: #16823b;
+  font-weight: bold;
+  margin: 12px 0;
+}
+
+.error {
+  color: #d12626;
+  font-weight: bold;
+  margin: 12px 0;
+}
+
+@media (max-width: 640px) {
+  .ejemplares-container,
+  .panel {
+    padding: 12px;
+  }
+
+  .barra-filtros > div {
+    flex: 1 1 135px;
+  }
+
+  .barra-filtros > .estados {
+    margin-inline-start: 0;
+  }
+}

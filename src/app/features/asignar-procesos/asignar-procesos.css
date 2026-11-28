@@ -1,0 +1,71 @@
+
+.asignaciones-columnas {
+  display: grid;
+  grid-template-columns: 1fr 1.5fr;
+  gap: 20px;
+  align-items: start;
+}
+
+.seccion-asignacion {
+  min-width: 0;
+}
+
+.seccion-asignacion h3 {
+  margin: 0 0 15px;
+  color: #334155;
+  font-size: 18px;
+}
+
+.seccion-asignacion .barra-filtros {
+  margin-bottom: 15px;
+}
+
+.seccion-asignacion .estados {
+  margin-top: 8px;
+}
+
+.seccion-asignacion input[type="checkbox"],
+.seccion-asignacion input[type="radio"] {
+  cursor: pointer;
+}
+
+@media (max-width: 900px) {
+  .asignaciones-columnas {
+    grid-template-columns: 1fr;
+  }
+}
+
+.asignar-procesos .asignaciones-columnas {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.asignar-procesos .seccion-asignacion h3 {
+  text-align: center;
+}
+
+.asignar-procesos .barra-filtros {
+  justify-content: space-between;
+}
+
+.asignar-procesos .barra-filtros > div:first-child {
+  flex: 0 1 220px;
+}
+
+.asignar-procesos .barra-filtros > div:nth-child(2) {
+  flex: 0 1 auto;
+}
+
+.asignar-procesos .estados {
+  margin-top: 0;
+}
+
+.asignar-procesos .paginacion {
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 900px) {
+  .asignar-procesos .asignaciones-columnas {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

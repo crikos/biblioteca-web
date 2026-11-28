@@ -1,0 +1,39 @@
+
+.prestamos-container .barra-filtros {
+  align-items: end;
+}
+
+.prestamos-container .estados {
+  min-height: 38px;
+}
+
+.prestamos-container .modal input[type="text"] {
+  width: 100%;
+}
+
+.prestamos-container .modal .acciones {
+  margin-top: 20px;
+}
+
+.prestamos-container .editar-menu h3 {
+  text-align: left;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.editar-menu .campo-menu {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+}
+
+.prestamos-container .editar-menu .campo-menu label {
+  margin: 0;
+}
+
+@media (max-width: 420px) {
+  .editar-menu .campo-menu {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

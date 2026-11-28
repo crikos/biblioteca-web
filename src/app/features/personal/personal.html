@@ -1,0 +1,987 @@
+
+
+
+<div class="personal-container">
+
+  <div class="encabezado">
+    <div>
+      <h2>Gestión de Usuarios</h2>
+      <p>Administración de personas y usuarios del sistema</p>
+    </div>
+
+    <button
+      type="button"
+      class="btn-nuevo web-boton web-primario"
+      (click)="abrirNuevaPersona()">
+      + Nueva persona
+    </button>
+  </div>
+
+  
+
+  <div class="filtros">
+
+    <div class="campo-busqueda">
+      <label>Filtro</label>
+
+      <div class="busqueda">
+        <input
+          type="text"
+          [(ngModel)]="texto"
+          placeholder="Nombre o apellido"
+          (keyup.enter)="buscar()">
+
+        <button class="web-boton web-primario" type="button" (click)="buscar()">
+          Buscar
+        </button>
+      </div>
+    </div>
+
+    <div class="campo">
+      <label>Tipo de personal</label>
+
+      <select
+        [(ngModel)]="tipoper"
+        (change)="cambiarTipo()">
+        <option value="">Todos</option>
+        <option value="A">Administrativo</option>
+        <option value="P">Público</option>
+      </select>
+    </div>
+
+    <div class="filtro-estados" role="radiogroup" aria-label="Filtrar por estado">
+      <span class="filtro-estados-titulo">Estado</span>
+
+      <label>
+        <input
+          type="radio"
+          name="estado"
+          value="1"
+          [(ngModel)]="estado"
+          (change)="cambiarEstadoFiltro()">
+        Activos
+      </label>
+
+      <label>
+        <input
+          type="radio"
+          name="estado"
+          value="0"
+          [(ngModel)]="estado"
+          (change)="cambiarEstadoFiltro()">
+        Bajas
+      </label>
+
+      <label>
+        <input
+          type="radio"
+          name="estado"
+          value=""
+          [(ngModel)]="estado"
+          (change)="cambiarEstadoFiltro()">
+        Todos
+      </label>
+    </div>
+
+  </div>
+
+  <div class="resumen">
+    Registros encontrados: {{ totalRegistros }}
+  </div>
+
+  <div class="cargando" *ngIf="cargando">
+    Cargando personas...
+  </div>
+
+  
+
+  <div class="tabla-contenedor" *ngIf="!cargando">
+
+    <table>
+      <colgroup>
+        <col class="col-foto">
+        <col class="col-persona">
+        <col class="col-estado">
+        <col class="col-accion">
+        <col class="col-accion">
+        <col class="col-accion">
+        <col class="col-accion">
+        <col class="col-accion">
+      </colgroup>
+      <thead>
+        <tr>
+          <th>Foto</th>
+          <th>Apellidos y Nombres</th>
+          <th>Estado</th>
+          <th>Modificar</th>
+          <th>Dar de baja</th>
+          <th>Habilitar</th>
+          <th>Ver / imprimir</th>
+          <th>Acceso</th>
+        </tr>
+      </thead>
+
+      <tbody>
+
+        <tr *ngFor="let persona of personas">
+
+          <td class="celda-persona" data-label="Foto">
+            <div class="foto-persona">
+
+              <img
+                *ngIf="obtenerFoto(persona)"
+                [src]="obtenerFoto(persona)"
+                alt="Fotografía">
+
+              
+              <img
+                *ngIf="!obtenerFoto(persona)"
+                src="/sin-foto.png"
+                alt="Fotografía por defecto"
+                style="width: 100%; height: 100%; object-fit: cover;">
+
+            </div>
+          </td>
+
+          <td class="nombre-persona" data-label="Apellidos y nombres">
+            {{ nombreCompleto(persona) }}
+          </td>
+
+          <td data-label="Estado">
+            <span
+              class="estado activo"
+              *ngIf="persona.estado === 1">
+              Activo
+            </span>
+
+            <span
+              class="estado baja"
+              *ngIf="persona.estado === 0">
+              Baja
+            </span>
+          </td>
+
+          <td data-label="Modificar">
+            <button
+              type="button"
+              class="btn-accion web-boton web-icono web-editar"
+              title="Modificar persona y fotografía"
+              aria-label="Modificar persona"
+              (click)="abrirModificarPersona(persona)">
+              <svg class="icono-autor" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M14 3H5v18h14v-8M3 7h4M3 12h4M3 17h4M9 17h4"></path>
+                <path class="lapiz-autor" d="m10 13 1-4 7-7 3 3-7 7zM17 3l3 3"></path>
+              </svg>
+            </button>
+          </td>
+
+          <td data-label="Dar de baja">
+            <button
+              type="button"
+              class="btn-accion peligro web-boton web-icono web-baja"
+              *ngIf="persona.estado === 1"
+              title="Dar de baja"
+              aria-label="Dar de baja"
+              (click)="darDeBaja(persona)">
+              <svg class="icono-autor" viewBox="0 0 24 24" aria-hidden="true">
+                <path class="papelera-tapa" d="M3 6h18M9 6V3h6v3"></path>
+                <path d="m5 9 1 12h12l1-12M10 10v7M14 10v7"></path>
+              </svg>
+            </button>
+          </td>
+
+          <td data-label="Habilitar">
+            <button
+              type="button"
+              class="btn-accion habilitar web-boton web-icono web-habilitar"
+              *ngIf="persona.estado === 0 || persona.estado === '0'"
+              title="Habilitar"
+              aria-label="Habilitar persona"
+              (click)="habilitarPersona(persona)">
+              <svg class="icono-autor icono-habilitar" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M20 10a8 8 0 1 0-2 8M20 3v7h-7"></path>
+              </svg>
+            </button>
+            <span
+              class="habilitar-activa"
+              *ngIf="persona.estado === 1 || persona.estado === '1'"
+              title="La persona ya está activa"
+              aria-label="La persona ya está activa">
+              ✓
+            </span>
+          </td>
+
+          <td data-label="Ver / imprimir">
+            <button
+              type="button"
+              class="btn-accion web-boton web-icono web-imprimir"
+              title="Ver o imprimir datos completos"
+              aria-label="Ver o imprimir carnet"
+              (click)="abrirCarnet(persona)">
+              <svg class="icono-autor icono-impresora" viewBox="0 0 24 24" aria-hidden="true">
+                <path class="impresora-hoja" d="M7 8V3h10v5"></path>
+                <path d="M6 17H3V8h18v9h-3M17 11h1"></path>
+                <path class="impresora-salida" d="M7 14h10v7H7zM10 17h4"></path>
+              </svg>
+            </button>
+          </td>
+
+          <td data-label="Acceso">
+            <button
+              type="button"
+              class="btn-accion btn-acceso web-boton web-icono web-acceso"
+              title="Gestionar acceso"
+              aria-label="Gestionar acceso"
+              (click)="abrirAcceso(persona)">
+              <span class="icono-candado" aria-hidden="true">
+                <span class="candado-arco"></span>
+                <span class="candado-cuerpo"></span>
+              </span>
+              <span
+                class="acceso-estado si"
+                *ngIf="persona.tieneUsuario"
+                aria-hidden="true">✓</span>
+              <span
+                class="acceso-estado no"
+                *ngIf="!persona.tieneUsuario"
+                aria-hidden="true">✕</span>
+            </button>
+          </td>
+
+        </tr>
+
+        <tr *ngIf="personas.length === 0">
+          <td colspan="8" class="sin-resultados" data-label="">
+            No se encontraron personas.
+          </td>
+        </tr>
+
+      </tbody>
+    </table>
+
+  </div>
+
+  
+
+  <div class="paginacion" *ngIf="totalPaginas > 0">
+
+    <button class="web-boton web-pagina"
+      type="button"
+      (click)="paginaAnterior()"
+      [disabled]="paginaActual === 0">
+      ‹ Anterior
+    </button>
+
+    <button class="web-boton web-pagina"
+      type="button"
+      *ngFor="let pagina of obtenerPaginas()"
+      (click)="irPagina(pagina)"
+      [class.pagina-activa]="pagina === paginaActual">
+      {{ pagina + 1 }}
+    </button>
+
+    <button class="web-boton web-pagina"
+      type="button"
+      (click)="paginaSiguiente()"
+      [disabled]="paginaActual + 1 >= totalPaginas">
+      Siguiente ›
+    </button>
+
+  </div>
+
+</div>
+
+
+
+<div class="modal-fondo" *ngIf="mostrarNuevaPersona">
+
+  <div class="modal modal-nueva-persona">
+
+    <div class="modal-titulo">
+      <h3>Adicionar Nueva Persona</h3>
+
+      <button class="web-boton web-secundario"
+        type="button"
+        (click)="cerrarNuevaPersona()"
+        [disabled]="guardandoPersona">
+        ✕
+      </button>
+    </div>
+
+    <div class="modal-contenido">
+
+      <div class="campo campo-fila">
+        <label>Cédula (opcional)</label>
+        <div class="campo-control">
+          <input
+            type="number"
+            [(ngModel)]="nuevaPersona.ci"
+            placeholder="Número de carnet">
+        </div>
+      </div>
+
+      <div class="campo campo-fila">
+        <label>Nombre *</label>
+        <div class="campo-control">
+          <input
+            type="text"
+            [(ngModel)]="nuevaPersona.nombre"
+            placeholder="Nombre" maxlength="60">
+        </div>
+      </div>
+
+      <div class="campo campo-fila">
+        <label>Apellido paterno</label>
+        <div class="campo-control">
+          <input
+            type="text"
+            [(ngModel)]="nuevaPersona.ap"
+            placeholder="Apellido paterno" maxlength="40">
+        </div>
+      </div>
+
+      <div class="campo campo-fila">
+        <label>Apellido materno</label>
+        <div class="campo-control">
+          <input
+            type="text"
+            [(ngModel)]="nuevaPersona.am"
+            placeholder="Apellido materno" maxlength="40">
+        </div>
+      </div>
+
+      <div class="campo campo-fila">
+        <label>Género *</label>
+        <div class="campo-control opciones-radio">
+          <label class="opcion-radio">
+            <input
+              type="radio"
+              name="generoNuevaPersona"
+              [(ngModel)]="nuevaPersona.genero"
+              value="M">
+            Masculino
+          </label>
+          <label class="opcion-radio">
+            <input
+              type="radio"
+              name="generoNuevaPersona"
+              [(ngModel)]="nuevaPersona.genero"
+              value="F">
+            Femenino
+          </label>
+        </div>
+      </div>
+
+      <div class="campo campo-fila">
+        <label>Tipo de personal *</label>
+        <div class="campo-control">
+          <select [(ngModel)]="nuevaPersona.tipoper">
+            <option value="P">Público</option>
+            <option value="A">Administrativo</option>
+          </select>
+        </div>
+      </div>
+
+      
+
+      <div class="campo campo-fila campo-fotografia">
+
+        <label>Fotografía (opcional)</label>
+
+        <div class="campo-control campo-control-fotografia">
+
+          <div class="foto-previa">
+
+            <img
+              *ngIf="vistaPreviaNuevaFoto"
+              [src]="vistaPreviaNuevaFoto"
+              alt="Vista previa de la fotografía">
+
+            <img
+              *ngIf="!vistaPreviaNuevaFoto"
+              src="/sin-foto.png"
+              alt="Fotografía por defecto">
+
+          </div>
+
+          <div class="fotografia-archivo">
+            <input
+              type="file"
+              accept=".jpg,.jpeg,.png,.webp"
+              (change)="seleccionarNuevaFoto($event)"
+              [disabled]="guardandoPersona">
+
+            <small>
+              Formatos permitidos: JPG, PNG o WEBP. Máximo 5 MB.
+            </small>
+          </div>
+        </div>
+      </div>
+
+      <div class="campo campo-telefonos">
+        <label>Teléfonos</label>
+
+        <div class="campo-control">
+          <div
+            class="telefono-fila"
+            *ngFor="let telefono of nuevaPersona.telefonos; let i = index; trackBy: trackByIndice">
+
+            <input
+              type="text"
+              [(ngModel)]="nuevaPersona.telefonos[i]"
+              placeholder="Número de teléfono" maxlength="20">
+
+            <button class="web-boton web-secundario"
+              type="button"
+              (click)="quitarTelefono(i)">
+              ✕
+            </button>
+
+          </div>
+
+          <button
+            type="button"
+            class="btn-limpiar web-boton web-secundario"
+            (click)="agregarTelefono()">
+            + Agregar teléfono
+          </button>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="modal-botones">
+
+      <button
+        type="button"
+        class="btn-guardar web-boton web-primario"
+        (click)="guardarNuevaPersona()"
+        [disabled]="guardandoPersona">
+        {{ guardandoPersona ? 'Guardando...' : 'Guardar' }}
+      </button>
+
+      <button
+        type="button"
+        class="btn-cancelar web-boton web-secundario"
+        (click)="cerrarNuevaPersona()"
+        [disabled]="guardandoPersona">
+        Cancelar
+      </button>
+
+    </div>
+
+  </div>
+</div>
+
+
+
+<div class="modal-fondo" *ngIf="mostrarModificarPersona">
+
+  <div class="modal modal-modificar-persona">
+
+    <div class="modal-titulo">
+      <h3>Modificar Datos de la Persona</h3>
+
+      <button class="web-boton web-secundario"
+        type="button"
+        (click)="cerrarModificarPersona()"
+        [disabled]="guardandoModificacion || guardandoFoto">
+        ✕
+      </button>
+    </div>
+
+    <div class="modal-contenido">
+
+      <div class="campo campo-fila">
+        <label>Cédula (opcional)</label>
+        <div class="campo-control">
+          <input
+            type="number"
+            [(ngModel)]="personaModificar.ci"
+            placeholder="Número de carnet">
+        </div>
+      </div>
+
+      <div class="campo campo-fila">
+        <label>Nombre *</label>
+        <div class="campo-control">
+          <input
+            type="text"
+            [(ngModel)]="personaModificar.nombre">
+        </div>
+      </div>
+
+      <div class="campo campo-fila">
+        <label>Apellido paterno</label>
+        <div class="campo-control">
+          <input
+            type="text"
+            [(ngModel)]="personaModificar.ap">
+        </div>
+      </div>
+
+      <div class="campo campo-fila">
+        <label>Apellido materno</label>
+        <div class="campo-control">
+          <input
+            type="text"
+            [(ngModel)]="personaModificar.am">
+        </div>
+      </div>
+
+      <div class="campo campo-fila">
+        <label>Género *</label>
+        <div class="campo-control opciones-radio">
+          <label class="opcion-radio">
+            <input
+              type="radio"
+              name="generoModificarPersona"
+              [(ngModel)]="personaModificar.genero"
+              value="M">
+            Masculino
+          </label>
+          <label class="opcion-radio">
+            <input
+              type="radio"
+              name="generoModificarPersona"
+              [(ngModel)]="personaModificar.genero"
+              value="F">
+            Femenino
+          </label>
+        </div>
+      </div>
+
+      <div class="campo campo-fila">
+        <label>Tipo de personal *</label>
+        <div class="campo-control">
+          <select [(ngModel)]="personaModificar.tipoper">
+            <option value="P">Público</option>
+            <option value="A">Administrativo</option>
+          </select>
+        </div>
+      </div>
+
+      
+
+      <div class="campo campo-fila campo-fotografia">
+
+        <label>Fotografía de la persona</label>
+
+        <div class="campo-control campo-control-fotografia">
+
+          <div class="foto-previa">
+
+            <img
+              *ngIf="vistaPreviaFoto"
+              [src]="vistaPreviaFoto"
+              alt="Vista previa de la fotografía">
+
+            <img
+              *ngIf="!vistaPreviaFoto"
+              src="/sin-foto.png"
+              alt="Fotografía por defecto">
+
+          </div>
+
+          <div class="fotografia-archivo">
+            <input
+              type="file"
+              accept=".jpg,.jpeg,.png,.webp"
+              (change)="seleccionarFoto($event)"
+              [disabled]="guardandoModificacion || guardandoFoto">
+
+            <small>
+              Formatos permitidos: JPG, PNG o WEBP. Máximo 5 MB.
+            </small>
+          </div>
+        </div>
+      </div>
+
+      <div class="campo campo-telefonos">
+        <label>Teléfonos</label>
+
+        <div class="campo-control">
+          <div
+            class="telefono-fila"
+            *ngFor="let telefono of personaModificar.telefonos; let i = index; trackBy: trackByIndice">
+
+            <input
+              type="text"
+              [(ngModel)]="personaModificar.telefonos[i]"
+              placeholder="Número de teléfono" maxlength="20">
+
+            <button class="web-boton web-secundario"
+              type="button"
+              (click)="quitarTelefonoModificar(i)">
+              ✕
+            </button>
+
+          </div>
+
+          <button
+            type="button"
+            class="btn-limpiar web-boton web-secundario"
+            (click)="agregarTelefonoModificar()">
+            + Agregar teléfono
+          </button>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="modal-botones">
+
+      <button
+        type="button"
+        class="btn-guardar web-boton web-primario"
+        (click)="guardarModificacion()"
+        [disabled]="guardandoModificacion || guardandoFoto">
+
+        {{
+          guardandoFoto
+            ? 'Guardando fotografía...'
+            : guardandoModificacion
+              ? 'Guardando cambios...'
+              : 'Modificar'
+        }}
+
+      </button>
+
+      <button
+        type="button"
+        class="btn-cancelar web-boton web-secundario"
+        (click)="cerrarModificarPersona()"
+        [disabled]="guardandoModificacion || guardandoFoto">
+        Cancelar
+      </button>
+
+    </div>
+
+  </div>
+</div>
+
+
+
+<div class="modal-fondo" *ngIf="mostrarAcceso">
+
+  <div class="modal modal-acceso">
+
+    <div class="modal-titulo">
+
+      <h3>
+        {{
+          modoAcceso === 'asignar'
+            ? 'Asignar acceso'
+            : 'Cambiar contraseña'
+        }}
+      </h3>
+
+      <button class="web-boton web-secundario"
+        type="button"
+        (click)="cerrarAcceso()"
+        [disabled]="guardandoAcceso || cargandoAcceso">
+        ✕
+      </button>
+
+    </div>
+
+    <div class="modal-contenido">
+
+      <p *ngIf="personaAcceso">
+        {{ nombreCompleto(personaAcceso) }}
+      </p>
+
+      <div class="campo campo-fila">
+        <label>Usuario *</label>
+
+        <input
+          type="text"
+          [(ngModel)]="datosAcceso.login"
+          [disabled]="modoAcceso === 'password'"
+          autocomplete="off">
+      </div>
+
+      <div class="campo campo-fila">
+
+        <label>
+          {{
+            modoAcceso === 'asignar'
+              ? 'Contraseña *'
+              : 'Nueva contraseña *'
+          }}
+        </label>
+
+        <input
+          type="password"
+          [(ngModel)]="datosAcceso.password"
+          autocomplete="new-password">
+      </div>
+
+      <div class="campo campo-fila">
+        <label>Repetir contraseña *</label>
+
+        <input
+          type="password"
+          [(ngModel)]="datosAcceso.repetirPassword"
+          autocomplete="new-password">
+      </div>
+
+    </div>
+
+    <div class="modal-botones">
+
+      <button
+        type="button"
+        class="btn-guardar web-boton web-primario"
+        (click)="guardarAcceso()"
+        [disabled]="guardandoAcceso || cargandoAcceso">
+
+        {{
+          guardandoAcceso
+            ? 'Guardando...'
+            : modoAcceso === 'asignar'
+              ? 'Asignar acceso'
+              : 'Cambiar contraseña'
+        }}
+
+      </button>
+
+      <button
+        type="button"
+        class="btn-cancelar web-boton web-secundario"
+        (click)="cerrarAcceso()"
+        [disabled]="guardandoAcceso || cargandoAcceso">
+        Cancelar
+      </button>
+
+    </div>
+
+  </div>
+</div>
+
+
+
+<div
+  class="modal-fondo"
+  *ngIf="mostrarCarnet && personaCarnet">
+
+  <div class="modal-carnet">
+
+    <div class="modal-titulo">
+      <h3>Carnet de persona</h3>
+
+      <button class="web-boton web-secundario"
+        type="button"
+        (click)="cerrarCarnet()">
+        ✕
+      </button>
+    </div>
+
+    <div class="modal-contenido-carnet">
+
+      <div class="carnet" id="carnet-imprimir">
+
+        <div class="carnet-encabezado">
+          <h4>SISTEMA BIBLIOTECARIO</h4>
+          <p>Carnet de identificación</p>
+        </div>
+
+        <div class="carnet-cuerpo">
+
+          <div class="carnet-foto">
+
+            <img
+              *ngIf="obtenerFoto(personaCarnet)"
+              [src]="obtenerFoto(personaCarnet)"
+              alt="Fotografía">
+
+            
+            <img
+              *ngIf="!obtenerFoto(personaCarnet)"
+              src="/sin-foto.png"
+              alt="Fotografía por defecto"
+              style="width: 100%; height: 100%; object-fit: cover;">
+
+          </div>
+
+          <div class="carnet-informacion">
+
+            <div class="carnet-nombre">
+              {{ nombreCompleto(personaCarnet) }}
+            </div>
+
+            <div class="carnet-datos">
+
+              <div class="carnet-etiqueta">
+                Código:
+              </div>
+              <div class="carnet-valor">
+                {{ personaCarnet.codper }}
+              </div>
+
+              <div class="carnet-etiqueta">
+                CI:
+              </div>
+              <div class="carnet-valor">
+                {{ personaCarnet.ci ?? '' }}
+              </div>
+
+              <div class="carnet-etiqueta">
+                Género:
+              </div>
+              <div class="carnet-valor">
+                {{ nombreGenero(personaCarnet.genero) }}
+              </div>
+
+              <div class="carnet-etiqueta">
+                Tipo:
+              </div>
+              <div class="carnet-valor">
+                {{ nombreTipo(personaCarnet.tipoper) }}
+              </div>
+
+            </div>
+
+          </div>
+
+        </div>
+
+        <div class="carnet-pie">
+          CONTROL E INVENTARIO BIBLIOTECARIO
+        </div>
+
+      </div>
+
+    </div>
+
+    <div class="modal-botones">
+
+      <button
+        type="button"
+        class="btn-cancelar web-boton web-secundario"
+        (click)="cerrarCarnet()">
+        Cerrar
+      </button>
+
+      <button
+        type="button"
+        class="btn-guardar web-boton web-imprimir"
+        (click)="imprimirCarnet()">
+        🖨️ Imprimir carnet
+      </button>
+
+    </div>
+
+  </div>
+</div>
+
+
+
+<div
+  class="modal-fondo"
+  *ngIf="mostrarMensaje"
+  style="z-index: 11000;">
+
+  <div
+    class="modal"
+    role="alertdialog"
+    aria-modal="true"
+    aria-labelledby="titulo-mensaje"
+    style="max-width: 420px; width: 92%;">
+
+    <div class="modal-titulo">
+
+      <h3 id="titulo-mensaje">
+        {{ tituloMensaje }}
+      </h3>
+
+      <button class="web-boton web-secundario"
+        type="button"
+        (click)="cerrarMensaje()">
+        ✕
+      </button>
+
+    </div>
+
+    <div
+      class="modal-contenido"
+      style="text-align: center; padding: 25px;">
+
+      <div style="font-size: 38px; margin-bottom: 12px;">
+        {{
+          tipoMensaje === 'exito'
+            ? '✓'
+            : tipoMensaje === 'error'
+              ? '✕'
+              : tipoMensaje === 'advertencia'
+                ? '⚠'
+                : 'ℹ'
+        }}
+      </div>
+
+      <p style="margin: 0; line-height: 1.6;">
+        {{ textoMensaje }}
+      </p>
+
+    </div>
+
+    <div class="modal-botones">
+
+      <button
+        type="button"
+        class="btn-guardar web-boton web-secundario"
+        (click)="cerrarMensaje()">
+        Aceptar
+      </button>
+
+    </div>
+
+  </div>
+</div>
+
+
+
+<div
+  class="modal-fondo"
+  *ngIf="mostrarConfirmacion"
+  style="z-index: 11000;">
+
+  <div
+    class="modal"
+    role="alertdialog"
+    aria-modal="true"
+    [attr.aria-label]="tituloConfirmacion"
+    aria-describedby="texto-confirmacion"
+    style="max-width: 440px; width: 92%;">
+
+    <div
+      class="modal-contenido"
+      style="text-align: center; padding: 25px;">
+
+      <p id="texto-confirmacion" style="margin: 0; line-height: 1.6;">
+        {{ textoConfirmacion }}
+      </p>
+
+    </div>
+
+    <div class="modal-botones">
+
+      <button
+        type="button"
+        class="btn-guardar web-boton web-primario"
+        (click)="aceptarConfirmacion()"
+        [disabled]="procesandoConfirmacion">
+        Aceptar
+      </button>
+
+      <button
+        type="button"
+        class="btn-cancelar web-boton web-secundario"
+        (click)="cancelarConfirmacion()"
+        [disabled]="procesandoConfirmacion">
+        Cancelar
+      </button>
+    </div>
+
+  </div>
+</div>

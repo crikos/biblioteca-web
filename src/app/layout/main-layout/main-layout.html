@@ -1,0 +1,312 @@
+<p class="mensaje-error" role="alert" *ngIf="errorSesion">{{ errorSesion }}</p>
+
+
+
+<div
+  class="layout"
+  [class.menu-cerrado]="!menuAbierto">
+
+  
+
+  <header class="topbar">
+
+    <div class="logo-biblioteca">
+      <img src="libroionic.png" alt="Biblioteca" width="920" height="589">
+    </div>
+
+    <div class="fecha-area">
+      {{ fecha }}<span *ngIf="lugar"> - {{ lugar }}</span>
+    </div>
+
+    <div class="roles-area">
+
+      <select
+        [value]="rolSeleccionado"
+        [disabled]="usuario === 'Invitado'"
+        (change)="cambiarRol($event)">
+
+        <option value="">
+          Roles
+        </option>
+
+        <option
+          *ngFor="let rol of roles"
+          [value]="rol.codr">
+          {{ rol.nombre }}
+        </option>
+
+      </select>
+
+    </div>
+
+    <div
+      class="usuario-area"
+      (click)="abrirUsuario($event)">
+
+      <span class="icono-usuario">
+
+        <img
+          [src]="fotoUsuario"
+          alt="Usuario"
+          (error)="fotoUsuario = fotoPredeterminada">
+
+      </span>
+
+    </div>
+
+  </header>
+
+
+  <div
+    class="ventana-usuario"
+    *ngIf="mostrarUsuario"
+    (click)="$event.stopPropagation()">
+
+    <div class="contenido-usuario">
+
+      <div class="foto-usuario">
+
+        <div class="usuario-foto">
+
+          <img
+            [src]="fotoUsuario"
+            alt="Foto del usuario"
+            (error)="fotoUsuario = fotoPredeterminada">
+
+        </div>
+
+        <button class="web-boton web-primario"
+          type="button"
+          *ngIf="usuario !== 'Invitado'"
+          (click)="abrirModificarFoto()">
+          Cambiar foto
+        </button>
+
+      </div>
+
+      <div class="usuario-datos">
+        <strong>{{ usuario }}</strong>
+      </div>
+
+    </div>
+
+    <div class="acciones-usuario">
+
+      <button class="web-boton web-primario"
+        type="button"
+        *ngIf="usuario === 'Invitado'"
+        (click)="abrirLogin()">
+        Conectarse
+      </button>
+
+      <button class="web-boton web-secundario"
+        type="button"
+        *ngIf="usuario !== 'Invitado'"
+        (click)="desconectar()">
+        Desconectar
+      </button>
+
+    </div>
+
+  </div>
+
+  
+
+  <div
+    class="ventana-login"
+    *ngIf="mostrarLogin">
+
+    <app-login
+      (loginCorrecto)="loginExitoso($event)"
+      (cancelarLogin)="cerrarLogin()">
+    </app-login>
+
+  </div>
+
+
+
+  <div
+    class="ventana-foto"
+    *ngIf="mostrarFoto">
+
+    <div class="foto-titulo">
+      Modificar fotografía
+    </div>
+
+    <div class="foto-contenido">
+
+      <div class="campo-foto">
+
+        <label for="nuevaFoto">
+          Nueva foto:
+        </label>
+
+        <input
+          id="nuevaFoto"
+          type="file"
+          accept=".jpg,.jpeg,.png,.webp"
+          (change)="seleccionarFoto($event)"
+          [disabled]="guardandoFoto">
+
+      </div>
+
+      <div
+        class="foto-previa"
+        *ngIf="vistaPreviaFoto"
+        style="text-align: center; margin: 12px 0;">
+
+        <img
+          [src]="vistaPreviaFoto"
+          alt="Vista previa"
+          style="
+            width: 110px;
+            height: 125px;
+            object-fit: cover;
+            border-radius: 10px;
+            border: 1px solid #ddd;
+          ">
+
+      </div>
+
+      <small>
+        JPG, PNG o WEBP. Máximo 5 MB.
+      </small>
+
+      <p
+        *ngIf="mensajeFoto"
+        style="color: #b42318; font-size: 12px;">
+        {{ mensajeFoto }}
+      </p>
+
+      <div class="foto-botones">
+
+        <button class="web-boton web-primario"
+          type="button"
+          (click)="guardarFotoUsuario()"
+          [disabled]="guardandoFoto">
+
+          {{
+            guardandoFoto
+              ? 'Guardando...'
+              : 'Modificar'
+          }}
+
+        </button>
+
+        <button class="web-boton web-secundario"
+          type="button"
+          (click)="cerrarModificarFoto()"
+          [disabled]="guardandoFoto">
+          Cancelar
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  
+
+  <button
+    type="button"
+    class="boton-menu"
+    (click)="alternarMenu()"
+    aria-controls="menu-principal"
+    [attr.aria-expanded]="menuAbierto"
+    [attr.aria-label]="menuAbierto ? 'Cerrar menú' : 'Abrir menú'">
+    <img src="engranaje.svg" alt="" [style.rotate]="giroMenu + 'deg'">
+  </button>
+
+  <aside id="menu-principal" class="menu-principal" [attr.inert]="!menuAbierto ? '' : null"
+    [attr.aria-hidden]="!menuAbierto">
+
+    <div class="opciones-menu">
+
+      <div
+        class="estado-menu"
+        *ngIf="cargandoMenus && menuAbierto">
+        Cargando menús...
+      </div>
+
+      <div
+        class="grupo-menu"
+        *ngFor="let menu of menus">
+
+        
+
+        <button
+          type="button"
+          class="grupo-menu-encabezado"
+          [class.grupo-menu-sin-opciones]="menu.procesos.length === 0"
+          [class.grupo-menu-activo]="estaGrupoDesplegado(menu.codm)"
+          [attr.title]="menu.nombre"
+          [attr.aria-label]="menu.nombre"
+          [attr.aria-expanded]="menu.procesos.length > 0 ? estaGrupoDesplegado(menu.codm) : null"
+          (click)="alternarGrupo(menu)">
+
+          
+
+          <span class="burbuja-icono" aria-hidden="true">
+            {{ obtenerIconoMenu(menu.nombre) }}
+          </span>
+
+          
+
+          <span class="grupo-menu-nombre">
+            {{ menu.nombre }}
+          </span>
+
+          <span
+            class="grupo-menu-flecha"
+            *ngIf="menu.procesos.length > 0"
+            [class.flecha-abierta]="estaGrupoDesplegado(menu.codm)">
+          </span>
+
+        </button>
+
+        
+
+        <div
+          class="grupo-menu-desplegable"
+          [class.desplegado]="estaGrupoDesplegado(menu.codm) && menu.procesos.length > 0">
+
+          <div class="grupo-menu-procesos">
+
+            <button
+              type="button"
+              *ngFor="let proceso of menu.procesos; let i = index"
+              [style.--orden-opcion]="i"
+              [class.proceso-seleccionado]="esProcesoActual(proceso.enlace)"
+              [attr.aria-current]="esProcesoActual(proceso.enlace) ? 'page' : null"
+              [attr.title]="proceso.nombre"
+              [attr.aria-label]="proceso.nombre"
+              (click)="abrirProceso(proceso.enlace)">
+
+              <span class="burbuja-proceso" aria-hidden="true">
+                {{ obtenerIconoMenu(proceso.nombre) }}
+              </span>
+
+              <span class="proceso-nombre">
+                {{ proceso.nombre }}
+              </span>
+
+            </button>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </aside>
+
+  
+
+  <main class="area-contenidos">
+    <router-outlet></router-outlet>
+  </main>
+
+</div>

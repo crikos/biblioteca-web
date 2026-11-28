@@ -1,0 +1,205 @@
+
+<div class="prestamos-container">
+
+  <h2 class="web-titulo-sobre-oscuro">Anulación de Devoluciones</h2>
+
+  <p *ngIf="cargando">Cargando devoluciones...</p>
+  <p class="error" *ngIf="error">{{ error }}</p>
+  <p class="mensaje" *ngIf="mensaje">{{ mensaje }}</p>
+
+  <div class="barra-filtros">
+
+    <div>
+      <label>Fecha inicio</label>
+      <input
+        type="date"
+        [(ngModel)]="filtroInicio"
+        (ngModelChange)="aplicarFiltros()">
+    </div>
+
+    <div>
+      <label>Fecha fin</label>
+      <input
+        type="date"
+        [(ngModel)]="filtroFin"
+        (ngModelChange)="aplicarFiltros()">
+    </div>
+
+    <div>
+      <label>Estudiante</label>
+      <input
+        type="text"
+        [(ngModel)]="filtroNombre"
+        (ngModelChange)="aplicarFiltros()"
+        placeholder="Nombre y apellidos">
+    </div>
+
+    <div>
+      <label>Estado</label>
+      <select
+        [(ngModel)]="filtroEstado"
+        (ngModelChange)="aplicarFiltros()">
+        <option [ngValue]="1">Activos</option>
+        <option [ngValue]="0">Bajas</option>
+        <option [ngValue]="null">Todos</option>
+      </select>
+    </div>
+
+  </div>
+
+  <div class="tabla-contenedor">
+    <table>
+      <thead>
+        <tr>
+          <th>Seleccionar</th>
+          <th>Devolución</th>
+          <th>Préstamo</th>
+          <th>Fecha</th>
+          <th>Estudiante</th>
+          <th>Estado</th>
+          <th>Anular</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <tr *ngFor="let d of devolucionesPagina">
+
+          <td>
+            <button
+              class="btn-seleccionar web-boton web-icono web-seleccionar"
+              (click)="seleccionarDevolucion(d)" aria-label="Seleccionar">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg>
+            </button>
+          </td>
+
+          <td>{{ d.codd }}</td>
+          <td>{{ d.codp }}</td>
+          <td>{{ d.fecha | date:'dd/MM/yyyy':'UTC' }}</td>
+
+          <td>{{ nombreEstudiante(d.codp) }}</td>
+
+          <td>
+            <span
+              [class.activo]="d.estado === 1"
+              [class.baja]="d.estado === 0">
+              {{ d.estado === 1 ? 'Activo' : 'Anulado' }}
+            </span>
+          </td>
+
+          <td>
+            <button
+              *ngIf="d.estado === 1"
+              class="btn-baja web-boton web-icono web-baja"
+              title="Anular devolución"
+              (click)="prepararAnulacion(d)" aria-label="Anular devolución">
+              <svg class="icono-autor" viewBox="0 0 24 24" aria-hidden="true">
+                <path class="papelera-tapa" d="M3 6h18M9 6V3h6v3"></path>
+                <path d="m5 9 1 12h12l1-12M10 10v7M14 10v7"></path>
+              </svg>
+            </button>
+          </td>
+
+        </tr>
+
+        <tr *ngIf="!cargando && devolucionesPagina.length === 0">
+          <td colspan="7">
+            No hay devoluciones para este filtro.
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="paginacion" *ngIf="totalPaginas > 1">
+    <button class="web-boton web-pagina"
+      [disabled]="pagina === 0"
+      (click)="cambiarPagina(pagina - 1)">
+      Anterior
+    </button>
+
+    <span>
+      Página {{ pagina + 1 }} de {{ totalPaginas }}
+    </span>
+
+    <button class="web-boton web-pagina"
+      [disabled]="pagina + 1 >= totalPaginas"
+      (click)="cambiarPagina(pagina + 1)">
+      Siguiente
+    </button>
+  </div>
+
+  <div
+    class="detalle-prestamo"
+    *ngIf="devolucionSeleccionada">
+
+    <h3 class="web-titulo-sobre-oscuro">
+      Detalle de la devolución
+      {{ devolucionSeleccionada.codd }}
+    </h3>
+
+    <p>
+      Préstamo N.º {{ devolucionSeleccionada.codp }}
+      -
+      {{ nombreEstudiante(devolucionSeleccionada.codp) }}
+    </p>
+
+    <div class="tabla-contenedor">
+      <table>
+        <thead>
+          <tr>
+            <th>Inventario</th>
+            <th>Título</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr *ngFor="let detalle of detalles">
+            <td>{{ detalle.codinv }}</td>
+            <td>{{ tituloEjemplar(detalle.codinv) }}</td>
+          </tr>
+
+          <tr *ngIf="detalles.length === 0">
+            <td colspan="2">
+              No hay ejemplares cargados.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+  </div>
+
+  <div class="fondo-modal" *ngIf="mostrarConfirmacion">
+    <div class="modal">
+
+      <h3>Confirmar anulación</h3>
+
+      <p>
+        ¿Está seguro de anular la devolución
+        N.º {{ devolucionSeleccionada?.codd }}?
+      </p>
+
+      <p>
+        Los ejemplares volverán a estar prestados.
+      </p>
+
+      <div class="acciones">
+        <button
+          class="btn-baja web-boton web-baja"
+          [disabled]="guardando"
+          (click)="confirmarAnulacion()">
+          Aceptar
+        </button>
+
+        <button
+          class="btn-cancelar web-boton web-secundario"
+          [disabled]="guardando"
+          (click)="mostrarConfirmacion = false">
+          Cancelar
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+</div>

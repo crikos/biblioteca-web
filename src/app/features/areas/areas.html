@@ -1,0 +1,356 @@
+
+
+
+<div class="areas-container">
+
+  
+
+  <div class="encabezado">
+
+    <div>
+      <h2>Gestión de Áreas</h2>
+      <p>Administración de áreas del sistema bibliotecario</p>
+    </div>
+
+    <button
+      type="button"
+      class="btn-nuevo web-boton web-primario"
+      (click)="nuevaArea()">
+      + Nueva área
+    </button>
+
+  </div>
+
+  
+
+  <div class="filtros">
+
+    <div class="campo-busqueda">
+
+      <label for="buscarArea">
+        Buscar por nombre
+      </label>
+
+      <div class="busqueda">
+
+        <input
+          id="buscarArea"
+          type="text"
+          [(ngModel)]="textoBusqueda"
+          (keyup.enter)="buscar()"
+          placeholder="Nombre del área"
+          maxlength="40">
+
+        <button class="web-boton web-primario"
+          type="button"
+          (click)="buscar()">
+          Buscar
+        </button>
+
+      </div>
+
+    </div>
+
+    <div class="campo-estado">
+
+      <label>Estado</label>
+
+      <div class="opciones-estado">
+
+        <button class="web-boton web-filtro"
+          type="button"
+          [class.activo]="filtroEstado === 1"
+          (click)="cambiarFiltro(1)">
+          Activos
+        </button>
+
+        <button class="web-boton web-filtro"
+          type="button"
+          [class.activo]="filtroEstado === 0"
+          (click)="cambiarFiltro(0)">
+          Bajas
+        </button>
+
+        <button class="web-boton web-filtro"
+          type="button"
+          [class.activo]="filtroEstado === null"
+          (click)="cambiarFiltro(null)">
+          Todos
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  
+
+  <div
+    class="mensaje-exito"
+    *ngIf="mensaje">
+    {{ mensaje }}
+  </div>
+
+  <div
+    class="mensaje-error"
+    *ngIf="error">
+    {{ error }}
+  </div>
+
+  
+
+  <div class="tabla-contenedor">
+
+    <table class="tabla-areas">
+
+      <thead>
+        <tr>
+          <th>Nombre del área</th>
+          <th>Estado</th>
+          <th>Modificación</th>
+          <th>Baja</th>
+          <th>Habilitación</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngIf="cargando">
+          <td colspan="5" class="sin-registros">Cargando áreas...</td>
+        </tr>
+        <tr *ngIf="!cargando && areas.length === 0">
+          <td colspan="5" class="sin-registros">No se encontraron áreas.</td>
+        </tr>
+        <tr *ngFor="let area of areas" [hidden]="cargando">
+          <td>{{ area.nombre }}</td>
+          <td>
+            <span class="estado" [class.estado-activo]="area.estado === 1"
+              [class.estado-baja]="area.estado === 0" role="img"
+              [attr.title]="area.estado === 1 ? 'Activa' : 'Baja'"
+              [attr.aria-label]="area.estado === 1 ? 'Activa' : 'Baja'">
+              <svg class="icono-tipo" viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="12" r="9"></circle>
+                <path *ngIf="area.estado === 1" d="m7.5 12 3 3 6-6"></path>
+                <path *ngIf="area.estado === 0" d="m9 9 6 6m0-6-6 6"></path>
+              </svg>
+            </span>
+          </td>
+          <td><div class="acciones"><button
+                type="button"
+                class="btn-editar web-boton web-icono web-editar"
+                title="Modificar área"
+                aria-label="Modificar área"
+                [disabled]="cargando"
+                (click)="editarArea(area)">
+                <svg class="icono-autor" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M14 3H5v18h14v-8M3 7h4M3 12h4M3 17h4M9 17h4"></path>
+                  <path class="lapiz-autor" d="m10 13 1-4 7-7 3 3-7 7zM17 3l3 3"></path>
+                </svg>
+              </button></div></td>
+          <td><div class="acciones"><button
+                type="button"
+                class="btn-baja web-boton web-icono web-baja"
+                title="Dar de baja"
+                aria-label="Dar de baja al área"
+                [disabled]="cargando"
+                *ngIf="area.estado === 1"
+                (click)="solicitarBaja(area)">
+                <svg class="icono-autor" viewBox="0 0 24 24" aria-hidden="true">
+                  <path class="papelera-tapa" d="M3 6h18M9 6V3h6v3"></path>
+                  <path d="m5 9 1 12h12l1-12M10 10v7M14 10v7"></path>
+                </svg>
+              </button></div></td>
+          <td><div class="acciones"><button
+                type="button"
+                class="btn-habilitar web-boton web-icono web-habilitar"
+                [attr.title]="area.estado === 0 ? 'Habilitar área' : 'El área ya está activa'"
+                [attr.aria-label]="area.estado === 0 ? 'Habilitar área' : 'El área ya está activa'"
+                [disabled]="cargando || area.estado !== 0"
+                (click)="solicitarHabilitacion(area)">
+                <svg class="icono-autor icono-habilitar" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M20 10a8 8 0 1 0-2 8M20 3v7h-7"></path>
+                </svg>
+              </button></div></td>
+          
+        </tr>
+      </tbody>
+
+    </table>
+
+  </div>
+
+  
+
+  <div class="paginacion">
+
+    <div class="total-registros">
+      Total de registros: {{ totalRegistros }}
+    </div>
+
+    <div class="controles-paginacion">
+
+      <button class="web-boton web-pagina"
+        type="button"
+        (click)="paginaAnterior()"
+        [disabled]="cargando || paginaActual === 0">
+        Anterior
+      </button>
+
+      <button class="web-boton web-pagina"
+        type="button"
+        *ngFor="let pagina of paginas"
+        [class.pagina-activa]="paginaActual === pagina"
+        [disabled]="cargando"
+        (click)="irPagina(pagina)">
+        {{ pagina + 1 }}
+      </button>
+
+      <button class="web-boton web-pagina"
+        type="button"
+        (click)="paginaSiguiente()"
+        [disabled]="cargando || paginaActual + 1 >= totalPaginas">
+        Siguiente
+      </button>
+
+    </div>
+
+  </div>
+
+  
+
+  <div
+    class="modal-fondo"
+    *ngIf="mostrarFormulario">
+
+    <div
+      class="modal-contenido"
+      role="dialog"
+      aria-modal="true">
+
+      <div class="modal-encabezado">
+
+        <h3>
+          {{
+            editando
+              ? 'Modificar Datos del Área'
+              : 'Adicionar Áreas'
+          }}
+        </h3>
+
+      </div>
+
+      <form class="formulario-area" (ngSubmit)="guardarArea()">
+
+
+
+        <div class="formulario-campo">
+
+          <label for="nombreArea">
+            Nombre del Área
+          </label>
+
+          <input
+            id="nombreArea"
+            type="text"
+            name="nombre"
+            [(ngModel)]="formulario.nombre"
+            maxlength="40"
+            [disabled]="guardando"
+            required>
+
+        </div>
+
+        <div
+          class="mensaje-error"
+          *ngIf="error">
+          {{ error }}
+        </div>
+
+        <div class="modal-botones">
+
+          <button
+            type="submit"
+            class="btn-guardar web-boton web-primario"
+            [disabled]="guardando">
+
+            {{ editando ? 'Modificar' : 'Guardar' }}
+
+          </button>
+
+          <button
+            type="button"
+            class="btn-cancelar web-boton web-secundario"
+            (click)="cerrarFormulario()"
+            [disabled]="guardando">
+            Cancelar
+          </button>
+
+        </div>
+
+      </form>
+
+    </div>
+
+  </div>
+
+  
+  <div class="modal-fondo" *ngIf="mostrarConfirmacionGuardado" style="z-index: 4000;">
+    <div class="modal-contenido modal-confirmacion" role="alertdialog" aria-modal="true"
+      aria-labelledby="confirmarGuardadoArea">
+      <h3 id="confirmarGuardadoArea">Confirmación</h3>
+      <p>
+        ¿Está seguro de {{ editando ? 'modificar' : 'guardar' }} el área
+        <strong>{{ formulario.nombre }}</strong>?
+      </p>
+      <div class="modal-botones">
+        <button type="button" class="btn-confirmar web-boton web-primario" (click)="confirmarGuardado()">Aceptar</button>
+        <button type="button" class="btn-cancelar web-boton web-secundario" (click)="cancelarGuardado()">Cancelar</button>
+      </div>
+    </div>
+  </div>
+
+  
+
+  <div
+    class="modal-fondo"
+    *ngIf="mostrarConfirmacion">
+
+    <div
+      class="modal-contenido modal-confirmacion"
+      role="alertdialog"
+      aria-modal="true">
+
+      <h3>Confirmación</h3>
+
+      <p *ngIf="accionPendiente === 'baja'">
+        ¿Está seguro de dar de baja el área
+        <strong>{{ areaSeleccionada?.nombre }}</strong>?
+      </p>
+
+      <p *ngIf="accionPendiente === 'habilitar'">
+        ¿Está seguro de habilitar el área
+        <strong>{{ areaSeleccionada?.nombre }}</strong>?
+      </p>
+
+      <div class="modal-botones">
+
+        <button
+          type="button"
+          class="btn-confirmar web-boton web-primario"
+          (click)="confirmarAccion()">
+          Confirmar
+        </button>
+
+        <button
+          type="button"
+          class="btn-cancelar web-boton web-secundario"
+          (click)="cancelarConfirmacion()">
+          Cancelar
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</div>

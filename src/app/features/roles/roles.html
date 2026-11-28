@@ -1,0 +1,234 @@
+
+<div class="prestamos-container gestion-roles">
+
+  <header class="encabezado-roles">
+    <h2 class="web-titulo-sobre-oscuro">Gestión de Roles</h2>
+    <button type="button"
+      class="btn-nuevo web-boton web-primario"
+      (click)="nuevoRol()">
+      + Nuevo Rol
+    </button>
+  </header>
+
+  <p class="mensaje" *ngIf="mensaje">{{ mensaje }}</p>
+  <p class="error" *ngIf="error && !mostrarFormulario && !mostrarConfirmacion">
+  {{ error }}
+</p>
+  <p *ngIf="cargando">Cargando roles...</p>
+
+  <div class="barra-filtros">
+
+    <div>
+      <label for="filtrar-rol">Buscar por nombre</label>
+      <input id="filtrar-rol"
+        type="text"
+        [(ngModel)]="filtroNombre"
+        (keyup.enter)="aplicarFiltros()"
+        placeholder="Nombre del rol">
+    </div>
+
+    <div class="estados" role="radiogroup" aria-label="Estado del rol">
+    <label>
+        <input
+        type="radio"
+        name="estadoRol"
+        [checked]="filtroEstado === 1"
+        (change)="filtroEstado = 1; aplicarFiltros()">
+        Activos
+    </label>
+
+    <label>
+        <input
+        type="radio"
+        name="estadoRol"
+        [checked]="filtroEstado === 0"
+        (change)="filtroEstado = 0; aplicarFiltros()">
+        Bajas
+    </label>
+
+    <label>
+        <input
+        type="radio"
+        name="estadoRol"
+        [checked]="filtroEstado === null"
+        (change)="filtroEstado = null; aplicarFiltros()">
+        Todos
+    </label>
+    </div>
+
+
+  </div>
+
+  <div class="tabla-contenedor">
+    <table>
+
+      <thead>
+        <tr>
+          <th>Nombre del rol</th>
+          <th>Estado</th>
+          <th>Modificar</th>
+          <th>Baja</th>
+          <th>Habilitar</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <tr *ngFor="let rol of rolesPagina">
+
+          <td>{{ rol.nombre }}</td>
+
+          <td>
+            <span
+              [class.activo]="rol.estado === 1"
+              [class.baja]="rol.estado === 0">
+              {{ rol.estado === 1 ? 'Activo' : 'Baja' }}
+            </span>
+          </td>
+
+          <td>
+            <button
+              *ngIf="rol.estado === 1"
+              class="btn-modificar web-boton web-icono web-editar"
+              title="Modificar rol"
+              (click)="modificarRol(rol)" aria-label="Modificar">
+              <svg class="icono-autor" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M14 3H5v18h14v-8M3 7h4M3 12h4M3 17h4M9 17h4"></path>
+                <path class="lapiz-autor" d="m10 13 1-4 7-7 3 3-7 7zM17 3l3 3"></path>
+              </svg>
+            </button>
+          </td>
+
+          <td>
+            <button
+              *ngIf="rol.estado === 1"
+              class="btn-baja web-boton web-icono web-baja"
+              title="Dar de baja"
+              (click)="prepararBaja(rol)" aria-label="Dar de baja">
+              <svg class="icono-autor" viewBox="0 0 24 24" aria-hidden="true">
+                <path class="papelera-tapa" d="M3 6h18M9 6V3h6v3"></path>
+                <path d="m5 9 1 12h12l1-12M10 10v7M14 10v7"></path>
+              </svg>
+            </button>
+          </td>
+
+          <td>
+            <button
+              *ngIf="rol.estado === 0"
+              class="btn-habilitar web-boton web-icono web-habilitar"
+              title="Habilitar rol"
+              (click)="prepararHabilitar(rol)" aria-label="Habilitar">
+              <svg class="icono-autor icono-habilitar" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M20 10a8 8 0 1 0-2 8M20 3v7h-7"></path>
+              </svg>
+            </button>
+          </td>
+
+        </tr>
+
+        <tr *ngIf="!cargando && rolesPagina.length === 0">
+          <td colspan="5">
+            No se encontraron roles.
+          </td>
+        </tr>
+
+      </tbody>
+    </table>
+  </div>
+
+  <nav class="paginacion" *ngIf="totalPaginas > 0" aria-label="Páginas de roles">
+    <button type="button" class="web-boton web-pagina" aria-label="Página anterior"
+      [disabled]="pagina === 0" (click)="cambiarPagina(pagina - 1)">«</button>
+
+    <button type="button" class="web-boton web-pagina"
+      *ngFor="let numero of paginasVisibles"
+      [class.pagina-activa]="pagina === numero"
+      [attr.aria-current]="pagina === numero ? 'page' : null"
+      [attr.aria-label]="'Página ' + (numero + 1)"
+      (click)="cambiarPagina(numero)">{{ numero + 1 }}</button>
+
+    <button type="button" class="web-boton web-pagina" aria-label="Página siguiente"
+      [disabled]="pagina + 1 >= totalPaginas" (click)="cambiarPagina(pagina + 1)">»</button>
+  </nav>
+
+  <div class="fondo-modal" *ngIf="mostrarFormulario">
+    <div class="modal">
+
+      <h3>
+        {{ accion === 'guardar'
+          ? 'Adicionar Nuevo Rol'
+          : 'Modificar Rol' }}
+      </h3>
+
+      <label>Nombre del rol *</label>
+        <p class="error" *ngIf="error">
+    {{ error }}
+    </p>
+
+      <input
+        type="text"
+        [(ngModel)]="nombre"
+        maxlength="40"
+        placeholder="Ingrese el nombre">
+
+      <div class="acciones">
+        <button
+          class="btn-nuevo web-boton web-primario"
+          [disabled]="guardando"
+          (click)="prepararGuardado()">
+          Guardar
+        </button>
+
+        <button
+          class="btn-cancelar web-boton web-secundario"
+          [disabled]="guardando"
+          (click)="cancelarFormulario()">
+          Cancelar
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="fondo-modal" *ngIf="mostrarConfirmacion">
+    <div class="modal">
+
+      <h3>Confirmar operación</h3>
+
+      <p *ngIf="accion === 'guardar'">
+        ¿Desea registrar el rol {{ nombre }}?
+      </p>
+
+      <p *ngIf="accion === 'modificar'">
+        ¿Desea modificar este rol?
+      </p>
+
+      <p *ngIf="accion === 'baja'">
+        ¿Desea dar de baja el rol
+        {{ rolSeleccionado?.nombre }}?
+      </p>
+
+      <p *ngIf="accion === 'habilitar'">
+        ¿Desea habilitar el rol
+        {{ rolSeleccionado?.nombre }}?
+      </p>
+
+      <div class="acciones">
+        <button
+          class="btn-nuevo web-boton web-primario"
+          [disabled]="guardando"
+          (click)="confirmarAccion()">
+          Aceptar
+        </button>
+
+        <button
+          class="btn-cancelar web-boton web-secundario"
+          [disabled]="guardando"
+          (click)="cancelarConfirmacion()">
+          Cancelar
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+</div>

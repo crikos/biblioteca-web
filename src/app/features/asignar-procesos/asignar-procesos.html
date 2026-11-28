@@ -1,0 +1,195 @@
+
+<div class="prestamos-container asignar-procesos">
+
+  <h2 class="web-titulo-sobre-oscuro">Asignar Procesos a un Menú</h2>
+
+  <p class="mensaje" *ngIf="mensaje">
+    {{ mensaje }}
+  </p>
+
+  <p class="error" *ngIf="error">
+    {{ error }}
+  </p>
+
+  <p *ngIf="cargando">
+    Cargando datos...
+  </p>
+
+  <div class="asignaciones-columnas">
+
+    <section class="seccion-asignacion">
+
+      <h3 class="web-titulo-sobre-oscuro">Lista de Menús</h3>
+
+      <div class="barra-filtros">
+        <div>
+          <label for="filtrar-menu-proceso">Buscar menú</label>
+          <input id="filtrar-menu-proceso"
+            type="text"
+            [(ngModel)]="busquedaMenu"
+            (keyup.enter)="buscarMenus()"
+            placeholder="Nombre del menú">
+        </div>
+      </div>
+
+      <div class="tabla-contenedor">
+        <table>
+          <thead>
+            <tr>
+              <th>Seleccionar</th>
+              <th>Nombre del menú</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            <tr *ngFor="let menu of menusPagina">
+              <td>
+                <input
+                  type="radio"
+                  name="menuSeleccionado"
+                  [attr.aria-label]="'Seleccionar menú ' + menu.nombre"
+                  [checked]="menuSeleccionado?.codm === menu.codm"
+                  [disabled]="cargando || guardando"
+                  (change)="seleccionarMenu(menu)">
+              </td>
+
+              <td>{{ menu.nombre }}</td>
+            </tr>
+
+            <tr *ngIf="!cargando && menusPagina.length === 0">
+              <td colspan="2">
+                No se encontraron menús.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <nav class="paginacion" *ngIf="totalPaginasMenus > 0" aria-label="Páginas de menús">
+        <button type="button" class="web-boton web-pagina" aria-label="Página anterior"
+          [disabled]="paginaMenus === 0" (click)="cambiarPaginaMenus(paginaMenus - 1)">«</button>
+
+        <button type="button" class="web-boton web-pagina"
+          *ngFor="let numero of paginasVisibles(paginaMenus, totalPaginasMenus)"
+          [class.pagina-activa]="paginaMenus === numero"
+          [attr.aria-current]="paginaMenus === numero ? 'page' : null"
+          [attr.aria-label]="'Página ' + (numero + 1)"
+          (click)="cambiarPaginaMenus(numero)">{{ numero + 1 }}</button>
+
+        <button type="button" class="web-boton web-pagina" aria-label="Página siguiente"
+          [disabled]="paginaMenus + 1 >= totalPaginasMenus"
+          (click)="cambiarPaginaMenus(paginaMenus + 1)">»</button>
+      </nav>
+
+    </section>
+
+    <section class="seccion-asignacion">
+
+      <h3 class="web-titulo-sobre-oscuro">Lista de Procesos</h3>
+
+      <div class="barra-filtros">
+        <div>
+          <label for="filtrar-proceso-menu">Buscar proceso</label>
+          <input id="filtrar-proceso-menu"
+            type="text"
+            [(ngModel)]="busquedaProceso"
+            (keyup.enter)="buscarProcesos()"
+            placeholder="Nombre del proceso">
+        </div>
+
+        <div>
+          <div class="estados" role="radiogroup" aria-label="Mostrar procesos según asignación">
+            <label>
+              <input
+                type="radio"
+                name="asignacionFiltro"
+                [checked]="filtroAsignacion === 'si'"
+                (change)="cambiarFiltroAsignacion('si')">
+              Sí asignados
+            </label>
+
+            <label>
+              <input
+                type="radio"
+                name="asignacionFiltro"
+                [checked]="filtroAsignacion === 'no'"
+                (change)="cambiarFiltroAsignacion('no')">
+              No asignados
+            </label>
+
+            <label>
+              <input
+                type="radio"
+                name="asignacionFiltro"
+                [checked]="filtroAsignacion === 'todos'"
+                (change)="cambiarFiltroAsignacion('todos')">
+              Todos
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <p class="web-titulo-sobre-oscuro" *ngIf="!menuSeleccionado">
+        Seleccione primero un menú.
+      </p>
+
+      <div class="tabla-contenedor" *ngIf="menuSeleccionado">
+        <table>
+          <thead>
+            <tr>
+              <th>Asignar</th>
+              <th>Proceso</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            <tr *ngFor="let proceso of procesosPagina">
+
+              <td>
+                <input
+                  type="checkbox"
+                  [attr.aria-label]="'Asignar proceso ' + proceso.nombre"
+                  [checked]="estaAsignado(proceso.codp)"
+                  [disabled]="cargando || guardando || proceso.estado !== 1"
+                  (change)="cambiarAsignacion(
+                    proceso,
+                    $any($event.target).checked
+                  )">
+              </td>
+
+              <td>
+                {{ proceso.nombre }}
+                <span class="baja" *ngIf="proceso.estado !== 1">Baja</span>
+              </td>
+            </tr>
+
+            <tr *ngIf="!cargando && procesosPagina.length === 0">
+              <td colspan="2">
+                No se encontraron procesos.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <nav class="paginacion" *ngIf="menuSeleccionado && totalPaginasProcesos > 0" aria-label="Páginas de procesos">
+        <button type="button" class="web-boton web-pagina" aria-label="Página anterior"
+          [disabled]="paginaProcesos === 0" (click)="cambiarPaginaProcesos(paginaProcesos - 1)">«</button>
+
+        <button type="button" class="web-boton web-pagina"
+          *ngFor="let numero of paginasVisibles(paginaProcesos, totalPaginasProcesos)"
+          [class.pagina-activa]="paginaProcesos === numero"
+          [attr.aria-current]="paginaProcesos === numero ? 'page' : null"
+          [attr.aria-label]="'Página ' + (numero + 1)"
+          (click)="cambiarPaginaProcesos(numero)">{{ numero + 1 }}</button>
+
+        <button type="button" class="web-boton web-pagina" aria-label="Página siguiente"
+          [disabled]="paginaProcesos + 1 >= totalPaginasProcesos"
+          (click)="cambiarPaginaProcesos(paginaProcesos + 1)">»</button>
+      </nav>
+
+    </section>
+
+  </div>
+
+</div>
